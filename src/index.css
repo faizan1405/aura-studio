@@ -1019,3 +1019,119 @@ a.project-media-mask {
   color: var(--cobalt);
   transform: translateY(-2px);
 }
+
+/* ==========================================================================
+   Heavy Mobile Optimization (Touch, 60fps Animations, & Layout)
+   ========================================================================== */
+
+@media (hover: none) and (pointer: coarse) {
+  .project-card:hover {
+    transform: none;
+  }
+
+  .project-card:active {
+    transform: scale(0.985);
+    transition: transform 0.15s ease;
+  }
+
+  .project-inquire-btn:active,
+  .project-visit:active,
+  .category-pill:active,
+  .pricing-cta:active {
+    transform: scale(0.96);
+  }
+}
+
+@media (max-width: 768px) {
+  .editorial-container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .site-nav {
+    top: 0.4rem;
+    padding: 0 0.5rem;
+  }
+
+  .site-nav-inner {
+    height: 3.4rem;
+    padding: 0 0.75rem;
+    border-radius: 18px;
+  }
+
+  .hero {
+    padding-top: 2rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2.15rem, 9vw, 2.85rem);
+    margin-bottom: 1rem;
+  }
+
+  .hero-subtitle {
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .category-bar {
+    scroll-snap-type: x mandatory;
+    gap: 0.5rem;
+  }
+
+  .category-pill {
+    scroll-snap-align: start;
+    min-height: 38px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.68rem;
+  }
+
+  .showcase {
+    gap: 1.5rem;
+    padding-top: 1.25rem;
+    padding-bottom: 3rem;
+  }
+
+  .project-card {
+    padding: 0.75rem;
+    border-radius: 14px;
+  }
+
+  a.project-media-mask,
+  .project-card.is-featured a.project-media-mask {
+    max-height: 205px;
+    border-radius: 10px;
+  }
+
+  .project-name {
+    font-size: 1.1rem;
+  }
+
+  .project-inquire-btn,
+  .project-visit {
+    min-height: 44px;
+    font-size: 0.7rem;
+  }
+
+  .pricing-card {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .pricing-amount {
+    font-size: 1.95rem;
+  }
+
+  .pricing-cta {
+    min-height: 46px;
+  }
+
+  .footer {
+    padding: 2.25rem 0;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
