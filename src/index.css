@@ -929,3 +929,51 @@ a.project-media-mask {
     grid-template-columns: 1fr;
   }
 }
+
+/* Homepage — Pricing-Inspired 3D Elevation & Featured Card Treatment */
+.project-card {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 48px rgba(0, 71, 255, 0.14);
+}
+
+.project-card.is-featured {
+  background: linear-gradient(155deg, #0b0f19 0%, #002b99 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 20px 44px rgba(0, 71, 255, 0.22);
+}
+
+.project-card.is-featured .project-name {
+  color: #ffffff;
+}
+
+.project-card.is-featured .project-category {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.project-card.is-featured .project-number {
+  color: var(--emerald);
+  background: rgba(0, 184, 124, 0.15);
+}
+
+.project-card.is-featured .project-visit {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.project-card.is-featured .project-visit:hover {
+  background-color: #ffffff;
+  color: var(--ink-primary);
+}
+
+.category-pill:hover {
+  transform: translateY(-2px);
+}
