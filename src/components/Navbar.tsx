@@ -1,0 +1,55 @@
+import { MessageCircle } from 'lucide-react';
+
+export type AppRoute = 'home' | 'about' | 'pricing' | 'terms' | 'admin';
+
+interface NavbarProps {
+  currentRoute: AppRoute;
+  onNavigate: (route: AppRoute) => void;
+}
+
+export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
+  const navItems: { route: AppRoute; label: string }[] = [
+    { route: 'home', label: 'Home' },
+    { route: 'about', label: 'About' },
+    { route: 'pricing', label: 'Pricing' },
+    { route: 'terms', label: 'Terms & Conditions' },
+    { route: 'admin', label: 'Admin' },
+  ];
+
+  return (
+    <nav className="site-nav" aria-label="Primary Navigation">
+      <div className="editorial-container site-nav-inner">
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
+          className="site-brand"
+        >
+          Aura Studio
+        </button>
+
+        <div className="site-nav-links">
+          {navItems.map((item) => (
+            <button
+              key={item.route}
+              type="button"
+              onClick={() => onNavigate(item.route)}
+              className={`site-nav-link${currentRoute === item.route ? ' is-active' : ''}`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <a
+          href="https://wa.me/919873721207?text=Hi!%20I%20would%20like%20to%20inquire%20about%20a%20website."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="site-nav-wa"
+        >
+          <MessageCircle size={14} />
+          <span>WhatsApp</span>
+        </a>
+      </div>
+    </nav>
+  );
+}
