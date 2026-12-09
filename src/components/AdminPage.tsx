@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Lock, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import type { ProjectItem } from '../data/projects';
+
+const ADMIN_PASS = 'Portfolio2026';
+const AUTH_KEY = 'aura_admin_unlocked';
 
 interface AdminPageProps {
   projects: ProjectItem[];
@@ -13,11 +16,80 @@ export function AdminPage({
   onUpdateProjects,
   onResetProjects,
 }: AdminPageProps) {
+  const [unlocked, setUnlocked] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(AUTH_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [passwordInput, setPasswordInput] = useState('');
+  const [authError, setAuthError] = useState('');
+
   const [name, setName] = useState('');
   const [category, setCategory] = useState('');
   const [url, setUrl] = useState('');
   const [screenshot, setScreenshot] = useState('/screenshots/poedagar-horology.jpg');
   const [featured, setFeatured] = useState(false);
+
+  const handleUnlock = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (passwordInput === ADMIN_PASS) {
+      setUnlocked(true);
+      setAuthError('');
+      try {
+        sessionStorage.setItem(AUTH_KEY, 'true');
+      } catch {
+        // ignore
+      }
+    } else {
+      setAuthError('Incorrect password.');
+    }
+  };
+
+  if (!unlocked) {
+    return (
+      <div className="info-page">
+        <section className="info-section" style={{ paddingTop: '5rem', paddingBottom: '6rem' }}>
+          <div className="editorial-container" style={{ maxWidth: '460px' }}>
+            <form onSubmit={handleUnlock} className="admin-form">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.75rem' }}>
+                <Lock size={18} />
+                <span className="hero-eyebrow">PRIVATE ADMIN</span>
+              </div>
+              <h1 className="info-heading" style={{ marginTop: 0 }}>
+                Enter Admin Password
+              </h1>
+              <p className="info-text" style={{ marginBottom: '1.25rem' }}>
+                This area is restricted. Enter the password to manage projects.
+              </p>
+              <input
+                type="password"
+                placeholder="Password"
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                required
+                className="admin-input"
+              />
+              {authError && (
+                <p style={{ color: '#e11d48', fontSize: '0.85rem', marginTop: '0.5rem' }}>
+                  {authError}
+                </p>
+              )}
+              <button
+                type="submit"
+                className="pricing-cta pricing-cta-solid"
+                style={{ width: '100%', marginTop: '1rem' }}
+              >
+                <Lock size={15} />
+                <span>Unlock Admin Panel</span>
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   const sorted = [...projects].sort((a, b) => a.order - b.order);
 

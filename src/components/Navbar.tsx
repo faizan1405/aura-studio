@@ -13,7 +13,6 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
     { route: 'about', label: 'About' },
     { route: 'pricing', label: 'Pricing' },
     { route: 'terms', label: 'Terms & Conditions' },
-    { route: 'admin', label: 'Admin' },
   ];
 
   return (
