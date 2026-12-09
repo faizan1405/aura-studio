@@ -977,3 +977,45 @@ a.project-media-mask {
 .category-pill:hover {
   transform: translateY(-2px);
 }
+
+/* Extra Visual Polish — Hero & Footer */
+.hero {
+  position: relative;
+}
+
+.hero-subtitle {
+  font-size: clamp(1.05rem, 1.45vw, 1.25rem);
+  color: var(--ink-secondary);
+}
+
+.footer {
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 71, 255, 0.03) 100%);
+  padding: 3.5rem 0;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.footer-back-top {
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+}
+
+.footer-back-top:hover {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+  transform: translateY(-2px);
+}
