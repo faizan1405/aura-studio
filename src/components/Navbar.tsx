@@ -23,7 +23,7 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
           onClick={() => onNavigate('home')}
           className="site-brand"
         >
-          Aura Studio
+          Global Cloudshift
         </button>
 
         <div className="site-nav-links">

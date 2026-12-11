@@ -10,7 +10,7 @@ export function Footer({ onBackToTop }: FooterProps) {
       <div className="editorial-container footer-inner">
         <div>
           <div className="site-brand" style={{ marginBottom: '0.35rem' }}>
-            Aura Studio
+            Global Cloudshift
           </div>
           <p className="footer-end">
             Curated Websites, E-commerce &amp; Monthly Plans · © {new Date().getFullYear()}
