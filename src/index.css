@@ -1135,3 +1135,21 @@ a.project-media-mask {
     gap: 1rem;
   }
 }
+
+/* Clean Normal Hover for Pricing Page (No 3D) */
+.pricing-card {
+  transform-style: flat;
+  will-change: auto;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.pricing-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 71, 255, 0.35);
+  box-shadow: 0 14px 30px rgba(11, 15, 25, 0.08);
+}
+
+.pricing-card.is-featured:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 38px rgba(0, 71, 255, 0.28);
+}

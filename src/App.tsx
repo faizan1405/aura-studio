@@ -217,7 +217,7 @@ export function App() {
         clearProps: 'transform',
       });
 
-      gsap.utils.toArray<HTMLElement>('.pricing-card, .info-block, .terms-item').forEach((el, idx) => {
+      gsap.utils.toArray<HTMLElement>('.info-block, .terms-item').forEach((el, idx) => {
         gsap.from(el, {
           y: 36,
           rotationX: 12,
