@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -8,11 +8,20 @@ import { Hero } from './components/Hero';
 import { ProjectCard } from './components/ProjectCard';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
-import { PricingPage } from './components/PricingPage';
 import { Navbar, type AppRoute } from './components/Navbar';
-import { AboutPage } from './components/AboutPage';
-import { TermsPage } from './components/TermsPage';
-import { AdminPage } from './components/AdminPage';
+
+const PricingPage = lazy(() =>
+  import('./components/PricingPage').then((m) => ({ default: m.PricingPage }))
+);
+const AboutPage = lazy(() =>
+  import('./components/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const TermsPage = lazy(() =>
+  import('./components/TermsPage').then((m) => ({ default: m.TermsPage }))
+);
+const AdminPage = lazy(() =>
+  import('./components/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
 
 const STORAGE_KEY = 'aura_studio_projects_v1';
 
@@ -327,7 +336,9 @@ export function App() {
       <div ref={mainRef}>
         <CustomCursor active={cursorActive} />
         <Navbar currentRoute={route} onNavigate={navigateTo} />
-        <PricingPage onNavigateHome={() => navigateTo('home')} />
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+          <PricingPage onNavigateHome={() => navigateTo('home')} />
+        </Suspense>
         <Footer onBackToTop={handleBackToTop} />
       </div>
     );
@@ -338,7 +349,9 @@ export function App() {
       <div ref={mainRef}>
         <CustomCursor active={cursorActive} />
         <Navbar currentRoute={route} onNavigate={navigateTo} />
-        <AboutPage onNavigatePricing={() => navigateTo('pricing')} />
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+          <AboutPage onNavigatePricing={() => navigateTo('pricing')} />
+        </Suspense>
         <Footer onBackToTop={handleBackToTop} />
       </div>
     );
@@ -349,7 +362,9 @@ export function App() {
       <div ref={mainRef}>
         <CustomCursor active={cursorActive} />
         <Navbar currentRoute={route} onNavigate={navigateTo} />
-        <TermsPage />
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+          <TermsPage />
+        </Suspense>
         <Footer onBackToTop={handleBackToTop} />
       </div>
     );
@@ -360,11 +375,13 @@ export function App() {
       <div ref={mainRef}>
         <CustomCursor active={cursorActive} />
         <Navbar currentRoute={route} onNavigate={navigateTo} />
-        <AdminPage
-          projects={projects}
-          onUpdateProjects={handleUpdateProjects}
-          onResetProjects={handleResetProjects}
-        />
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+          <AdminPage
+            projects={projects}
+            onUpdateProjects={handleUpdateProjects}
+            onResetProjects={handleResetProjects}
+          />
+        </Suspense>
         <Footer onBackToTop={handleBackToTop} />
       </div>
     );

@@ -27,6 +27,8 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
           <img
             src="/logo.jpg"
             alt="Global Cloudshift"
+            width={173}
+            height={32}
             className="site-logo-img"
           />
         </button>

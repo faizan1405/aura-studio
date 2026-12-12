@@ -13,6 +13,9 @@ export function Footer({ onBackToTop }: FooterProps) {
             <img
               src="/logo.jpg"
               alt="Global Cloudshift"
+              width={173}
+              height={32}
+              loading="lazy"
               className="site-logo-img"
             />
           </div>
