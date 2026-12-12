@@ -22,8 +22,13 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
           type="button"
           onClick={() => onNavigate('home')}
           className="site-brand"
+          aria-label="Global Cloudshift Home"
         >
-          Global Cloudshift
+          <img
+            src="/logo.jpg"
+            alt="Global Cloudshift"
+            className="site-logo-img"
+          />
         </button>
 
         <div className="site-nav-links">

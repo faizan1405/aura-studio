@@ -9,8 +9,12 @@ export function Footer({ onBackToTop }: FooterProps) {
     <footer className="footer">
       <div className="editorial-container footer-inner">
         <div>
-          <div className="site-brand" style={{ marginBottom: '0.35rem' }}>
-            Global Cloudshift
+          <div className="site-brand" style={{ marginBottom: '0.5rem' }}>
+            <img
+              src="/logo.jpg"
+              alt="Global Cloudshift"
+              className="site-logo-img"
+            />
           </div>
           <p className="footer-end">
             Curated Websites, E-commerce &amp; Monthly Plans · © {new Date().getFullYear()}
