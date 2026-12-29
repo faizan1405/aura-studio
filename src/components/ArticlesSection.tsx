@@ -6,13 +6,13 @@ export function ArticlesSection() {
   const [activeArticle, setActiveArticle] = useState<ArticleItem | null>(null);
 
   return (
-    <section className="articles-section editorial-container" aria-label="Related Articles">
+    <section className="articles-section editorial-container" aria-label="Blog">
       <div className="articles-header">
         <div>
-          <span className="hero-eyebrow">INSIGHTS &amp; GUIDES</span>
-          <h2 className="articles-heading">Related Articles</h2>
+          <span className="hero-eyebrow">INSIGHTS &amp; BLOG</span>
+          <h2 className="articles-heading">Blog</h2>
         </div>
-        <span className="hero-count">{ARTICLES.length} Articles</span>
+        <span className="hero-count">{ARTICLES.length} Posts</span>
       </div>
 
       <div className="articles-grid">
@@ -35,7 +35,7 @@ export function ArticlesSection() {
               className="article-read-btn"
             >
               <BookOpen size={14} />
-              <span>Read Article</span>
+              <span>Read Blog</span>
               <ArrowUpRight size={14} />
             </button>
           </article>
