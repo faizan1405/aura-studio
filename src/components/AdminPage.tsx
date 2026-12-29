@@ -1,9 +1,15 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Lock, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import type { ProjectItem } from '../data/projects';
+import { ARTICLES, type ArticleItem } from '../data/articles';
+import { FAQS, type FaqItem } from '../data/faqs';
 
 const ADMIN_PASS = 'Portfolio2026';
 const AUTH_KEY = 'aura_admin_unlocked';
+export const BLOG_STORAGE_KEY = 'gcs_blog_posts_v1';
+export const FAQ_STORAGE_KEY = 'gcs_faqs_v1';
+
+type AdminTab = 'projects' | 'blog' | 'faqs';
 
 interface AdminPageProps {
   projects: ProjectItem[];
@@ -25,12 +31,42 @@ export function AdminPage({
   });
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
+  const [activeTab, setActiveTab] = useState<AdminTab>('projects');
 
+  // Projects state
   const [name, setName] = useState('');
   const [category, setCategory] = useState('');
   const [url, setUrl] = useState('');
   const [screenshot, setScreenshot] = useState('/screenshots/poedagar-horology.jpg');
   const [featured, setFeatured] = useState(false);
+
+  // Blog state
+  const [blogs, setBlogs] = useState<ArticleItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(BLOG_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return ARTICLES;
+  });
+  const [blogTitle, setBlogTitle] = useState('');
+  const [blogCat, setBlogCat] = useState('Strategy');
+  const [blogExcerpt, setBlogExcerpt] = useState('');
+  const [blogBody, setBlogBody] = useState('');
+
+  // FAQ state
+  const [faqs, setFaqs] = useState<FaqItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(FAQ_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return FAQS;
+  });
+  const [faqQ, setFaqQ] = useState('');
+  const [faqA, setFaqA] = useState('');
 
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +97,7 @@ export function AdminPage({
                 Enter Admin Password
               </h1>
               <p className="info-text" style={{ marginBottom: '1.25rem' }}>
-                This area is restricted. Enter the password to manage projects.
+                This area is restricted. Enter the password to manage projects, blog posts, and FAQs.
               </p>
               <input
                 type="password"
@@ -93,15 +129,10 @@ export function AdminPage({
 
   const sorted = [...projects].sort((a, b) => a.order - b.order);
 
-  const handleAdd = (e: React.FormEvent) => {
+  const handleAddProject = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !category.trim() || !url.trim()) return;
-
-    const id = name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
-
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const nextProject: ProjectItem = {
       id: `${id}-${Date.now()}`,
       order: sorted.length + 1,
@@ -111,7 +142,6 @@ export function AdminPage({
       screenshot: screenshot.trim() || '/screenshots/poedagar-horology.jpg',
       featured,
     };
-
     onUpdateProjects([...sorted, nextProject]);
     setName('');
     setCategory('');
@@ -119,21 +149,69 @@ export function AdminPage({
     setFeatured(false);
   };
 
-  const handleDelete = (id: string) => {
-    const filtered = sorted
-      .filter((p) => p.id !== id)
-      .map((p, idx) => ({ ...p, order: idx + 1 }));
-    onUpdateProjects(filtered);
+  const handleDeleteProject = (id: string) => {
+    onUpdateProjects(
+      sorted.filter((p) => p.id !== id).map((p, idx) => ({ ...p, order: idx + 1 }))
+    );
   };
 
-  const handleMove = (index: number, direction: -1 | 1) => {
+  const handleMoveProject = (index: number, direction: -1 | 1) => {
     const targetIndex = index + direction;
     if (targetIndex < 0 || targetIndex >= sorted.length) return;
     const copy = [...sorted];
     const [moved] = copy.splice(index, 1);
     copy.splice(targetIndex, 0, moved);
-    const reordered = copy.map((p, idx) => ({ ...p, order: idx + 1 }));
-    onUpdateProjects(reordered);
+    onUpdateProjects(copy.map((p, idx) => ({ ...p, order: idx + 1 })));
+  };
+
+  const saveBlogs = (next: ArticleItem[]) => {
+    setBlogs(next);
+    try {
+      localStorage.setItem(BLOG_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleAddBlog = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!blogTitle.trim() || !blogExcerpt.trim()) return;
+    const nextBlog: ArticleItem = {
+      id: `blog-${Date.now()}`,
+      order: blogs.length + 1,
+      title: blogTitle.trim(),
+      category: blogCat.trim() || 'Strategy',
+      readTime: '4 min read',
+      date: 'Dec 2026',
+      excerpt: blogExcerpt.trim(),
+      content: blogBody.trim()
+        ? blogBody.split('\n').filter(Boolean)
+        : [blogExcerpt.trim()],
+    };
+    saveBlogs([...blogs, nextBlog]);
+    setBlogTitle('');
+    setBlogExcerpt('');
+    setBlogBody('');
+  };
+
+  const saveFaqs = (next: FaqItem[]) => {
+    setFaqs(next);
+    try {
+      localStorage.setItem(FAQ_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleAddFaq = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!faqQ.trim() || !faqA.trim()) return;
+    saveFaqs([
+      ...faqs,
+      { id: `faq-${Date.now()}`, question: faqQ.trim(), answer: faqA.trim() },
+    ]);
+    setFaqQ('');
+    setFaqA('');
   };
 
   return (
@@ -141,135 +219,280 @@ export function AdminPage({
       <header className="hero">
         <div className="editorial-container">
           <div className="hero-top-row">
-            <span className="hero-eyebrow">ADMIN PANEL</span>
+            <span className="hero-eyebrow">PRIVATE ADMIN PANEL</span>
             <button
               type="button"
-              onClick={onResetProjects}
+              onClick={() => {
+                onResetProjects();
+                saveBlogs(ARTICLES);
+                saveFaqs(FAQS);
+              }}
               className="pricing-back-link"
             >
               <RotateCcw size={14} />
-              <span>Reset to Default</span>
+              <span>Reset All to Default</span>
             </button>
           </div>
           <h1 className="hero-title" style={{ maxWidth: '16ch' }}>
-            Manage{' '}
-            <em style={{ fontStyle: 'italic', fontWeight: 400 }}>
-              Projects
-            </em>
+            Manage <em>Everything</em>
           </h1>
           <p className="hero-subtitle">
-            Add new websites, remove existing ones, or reorder their position.
-            Changes are saved automatically in your browser.
+            Add, remove, or reorder Projects, Blog Posts, and FAQs.
           </p>
+
+          <div className="category-bar" style={{ marginTop: '1.5rem' }}>
+            <button
+              type="button"
+              onClick={() => setActiveTab('projects')}
+              className={`category-pill${activeTab === 'projects' ? ' is-active' : ''}`}
+            >
+              Projects ({sorted.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('blog')}
+              className={`category-pill${activeTab === 'blog' ? ' is-active' : ''}`}
+            >
+              Blog Posts ({blogs.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('faqs')}
+              className={`category-pill${activeTab === 'faqs' ? ' is-active' : ''}`}
+            >
+              FAQs ({faqs.length})
+            </button>
+          </div>
         </div>
       </header>
 
       <section className="info-section">
         <div className="editorial-container admin-layout">
-          <form onSubmit={handleAdd} className="admin-form">
-            <h2 className="info-heading" style={{ marginTop: 0 }}>
-              Add New Project
-            </h2>
-            <div className="admin-form-grid">
-              <input
-                type="text"
-                placeholder="Website Name (e.g. Aura Luxury)"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                className="admin-input"
-              />
-              <input
-                type="text"
-                placeholder="Category (e.g. E-commerce, Skincare)"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                required
-                className="admin-input"
-              />
-              <input
-                type="text"
-                placeholder="Live URL (e.g. https://example.vercel.app)"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                required
-                className="admin-input"
-              />
-              <input
-                type="text"
-                placeholder="Screenshot URL or /screenshots/..."
-                value={screenshot}
-                onChange={(e) => setScreenshot(e.target.value)}
-                className="admin-input"
-              />
-            </div>
+          {activeTab === 'projects' && (
+            <>
+              <form onSubmit={handleAddProject} className="admin-form">
+                <h2 className="info-heading" style={{ marginTop: 0 }}>
+                  Add New Project
+                </h2>
+                <div className="admin-form-grid">
+                  <input
+                    type="text"
+                    placeholder="Website Name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    className="admin-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    required
+                    className="admin-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Live URL (https://...)"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    required
+                    className="admin-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Screenshot URL"
+                    value={screenshot}
+                    onChange={(e) => setScreenshot(e.target.value)}
+                    className="admin-input"
+                  />
+                </div>
+                <div className="admin-form-footer">
+                  <label className="admin-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={featured}
+                      onChange={(e) => setFeatured(e.target.checked)}
+                    />
+                    <span>Featured (Full-width card)</span>
+                  </label>
+                  <button type="submit" className="pricing-cta pricing-cta-solid">
+                    <Plus size={16} />
+                    <span>Add Project</span>
+                  </button>
+                </div>
+              </form>
 
-            <div className="admin-form-footer">
-              <label className="admin-checkbox">
-                <input
-                  type="checkbox"
-                  checked={featured}
-                  onChange={(e) => setFeatured(e.target.checked)}
-                />
-                <span>Featured (Full-width card)</span>
-              </label>
-
-              <button type="submit" className="pricing-cta pricing-cta-solid">
-                <Plus size={16} />
-                <span>Add Project</span>
-              </button>
-            </div>
-          </form>
-
-          <div className="admin-list">
-            <h2 className="info-heading">
-              All Projects ({sorted.length})
-            </h2>
-            {sorted.map((project, index) => (
-              <div key={project.id} className="admin-row">
-                <div className="admin-row-info">
-                  <span className="project-number">
-                    {String(project.order).padStart(2, '0')}
-                  </span>
-                  <div>
-                    <div className="admin-row-name">{project.name}</div>
-                    <div className="admin-row-meta">
-                      {project.category} · {project.url}
+              <div className="admin-list">
+                {sorted.map((project, index) => (
+                  <div key={project.id} className="admin-row">
+                    <div className="admin-row-info">
+                      <span className="project-number">
+                        {String(project.order).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <div className="admin-row-name">{project.name}</div>
+                        <div className="admin-row-meta">
+                          {project.category} · {project.url}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="admin-row-actions">
+                      <button
+                        type="button"
+                        onClick={() => handleMoveProject(index, -1)}
+                        disabled={index === 0}
+                        className="admin-icon-btn"
+                      >
+                        <ArrowUp size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveProject(index, 1)}
+                        disabled={index === sorted.length - 1}
+                        className="admin-icon-btn"
+                      >
+                        <ArrowDown size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProject(project.id)}
+                        className="admin-icon-btn is-danger"
+                      >
+                        <Trash2 size={15} />
+                      </button>
                     </div>
                   </div>
-                </div>
-
-                <div className="admin-row-actions">
-                  <button
-                    type="button"
-                    onClick={() => handleMove(index, -1)}
-                    disabled={index === 0}
-                    className="admin-icon-btn"
-                    title="Move Up"
-                  >
-                    <ArrowUp size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleMove(index, 1)}
-                    disabled={index === sorted.length - 1}
-                    className="admin-icon-btn"
-                    title="Move Down"
-                  >
-                    <ArrowDown size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(project.id)}
-                    className="admin-icon-btn is-danger"
-                    title="Remove Project"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          )}
+
+          {activeTab === 'blog' && (
+            <>
+              <form onSubmit={handleAddBlog} className="admin-form">
+                <h2 className="info-heading" style={{ marginTop: 0 }}>
+                  Add New Blog Post
+                </h2>
+                <div className="admin-form-grid">
+                  <input
+                    type="text"
+                    placeholder="Blog Title"
+                    value={blogTitle}
+                    onChange={(e) => setBlogTitle(e.target.value)}
+                    required
+                    className="admin-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Category (e.g. SEO, E-commerce)"
+                    value={blogCat}
+                    onChange={(e) => setBlogCat(e.target.value)}
+                    className="admin-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Short Excerpt"
+                    value={blogExcerpt}
+                    onChange={(e) => setBlogExcerpt(e.target.value)}
+                    required
+                    className="admin-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Full Content (paragraphs)"
+                    value={blogBody}
+                    onChange={(e) => setBlogBody(e.target.value)}
+                    className="admin-input"
+                  />
+                </div>
+                <div className="admin-form-footer">
+                  <span />
+                  <button type="submit" className="pricing-cta pricing-cta-solid">
+                    <Plus size={16} />
+                    <span>Add Blog Post</span>
+                  </button>
+                </div>
+              </form>
+
+              <div className="admin-list">
+                {blogs.map((b, idx) => (
+                  <div key={b.id} className="admin-row">
+                    <div className="admin-row-info">
+                      <span className="project-number">{String(idx + 1).padStart(2, '0')}</span>
+                      <div>
+                        <div className="admin-row-name">{b.title}</div>
+                        <div className="admin-row-meta">{b.category} · {b.readTime}</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => saveBlogs(blogs.filter((item) => item.id !== b.id))}
+                      className="admin-icon-btn is-danger"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {activeTab === 'faqs' && (
+            <>
+              <form onSubmit={handleAddFaq} className="admin-form">
+                <h2 className="info-heading" style={{ marginTop: 0 }}>
+                  Add New FAQ
+                </h2>
+                <div className="admin-form-grid">
+                  <input
+                    type="text"
+                    placeholder="Question"
+                    value={faqQ}
+                    onChange={(e) => setFaqQ(e.target.value)}
+                    required
+                    className="admin-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Answer"
+                    value={faqA}
+                    onChange={(e) => setFaqA(e.target.value)}
+                    required
+                    className="admin-input"
+                  />
+                </div>
+                <div className="admin-form-footer">
+                  <span />
+                  <button type="submit" className="pricing-cta pricing-cta-solid">
+                    <Plus size={16} />
+                    <span>Add FAQ</span>
+                  </button>
+                </div>
+              </form>
+
+              <div className="admin-list">
+                {faqs.map((f, idx) => (
+                  <div key={f.id} className="admin-row">
+                    <div className="admin-row-info">
+                      <span className="project-number">{String(idx + 1).padStart(2, '0')}</span>
+                      <div>
+                        <div className="admin-row-name">{f.question}</div>
+                        <div className="admin-row-meta">{f.answer}</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => saveFaqs(faqs.filter((item) => item.id !== f.id))}
+                      className="admin-icon-btn is-danger"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </section>
     </div>
