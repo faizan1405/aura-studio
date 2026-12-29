@@ -9,6 +9,7 @@ import { ProjectCard } from './components/ProjectCard';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
 import { Navbar, type AppRoute } from './components/Navbar';
+import { ArticlesSection } from './components/ArticlesSection';
 
 const PricingPage = lazy(() =>
   import('./components/PricingPage').then((m) => ({ default: m.PricingPage }))
@@ -479,6 +480,8 @@ export function App() {
           );
         })}
       </main>
+
+      <ArticlesSection />
 
       <Footer onBackToTop={handleBackToTop} />
     </div>
