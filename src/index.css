@@ -1781,3 +1781,34 @@ a.project-media-mask {
     gap: 1.5rem;
   }
 }
+
+/* Google Maps Embed & Admin Search Bar */
+.office-map-wrap {
+  width: 100%;
+  margin-top: 1.5rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+}
+
+.gcs-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  margin: 1.5rem 0 1rem;
+  background: #ffffff;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  color: var(--ink-muted);
+}
+
+.gcs-search-bar input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+  background: transparent;
+}

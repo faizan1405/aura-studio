@@ -4,15 +4,20 @@ import {
   ArrowUp,
   BookOpen,
   CreditCard,
+  Download,
   ExternalLink,
   FolderKanban,
   HelpCircle,
   LayoutDashboard,
   Lock,
+  Pencil,
   Plus,
   Save,
+  Search,
+  Settings,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import type { ProjectItem } from '../data/projects';
 import { ARTICLES, type ArticleItem } from '../data/articles';
@@ -28,7 +33,7 @@ const AUTH_KEY = 'aura_admin_unlocked';
 export const BLOG_STORAGE_KEY = 'gcs_blog_posts_v1';
 export const FAQ_STORAGE_KEY = 'gcs_faqs_v1';
 
-type AdminTab = 'overview' | 'projects' | 'pricing' | 'blog' | 'faqs';
+type AdminTab = 'overview' | 'projects' | 'pricing' | 'blog' | 'faqs' | 'backup';
 
 interface AdminPageProps {
   projects: ProjectItem[];
@@ -79,8 +84,10 @@ export function AdminPage({
   const [authError, setAuthError] = useState('');
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [toast, setToast] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  // Projects state
+  // Projects CRUD state
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [category, setCategory] = useState('');
   const [url, setUrl] = useState('');
@@ -89,10 +96,10 @@ export function AdminPage({
   const [featured, setFeatured] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Pricing state
+  // Pricing CRUD state
   const [plans, setPlans] = useState<PricingPlan[]>(() => loadPricingPlans());
 
-  // Blog state
+  // Blog CRUD state
   const [blogs, setBlogs] = useState<ArticleItem[]>(() => {
     try {
       const saved = localStorage.getItem(BLOG_STORAGE_KEY);
@@ -102,12 +109,13 @@ export function AdminPage({
     }
     return ARTICLES;
   });
+  const [editingBlogId, setEditingBlogId] = useState<string | null>(null);
   const [blogTitle, setBlogTitle] = useState('');
   const [blogCat, setBlogCat] = useState('Strategy');
   const [blogExcerpt, setBlogExcerpt] = useState('');
   const [blogBody, setBlogBody] = useState('');
 
-  // FAQ state
+  // FAQ CRUD state
   const [faqs, setFaqs] = useState<FaqItem[]>(() => {
     try {
       const saved = localStorage.getItem(FAQ_STORAGE_KEY);
@@ -117,12 +125,13 @@ export function AdminPage({
     }
     return FAQS;
   });
+  const [editingFaqId, setEditingFaqId] = useState<string | null>(null);
   const [faqQ, setFaqQ] = useState('');
   const [faqA, setFaqA] = useState('');
 
   const showToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(''), 2500);
+    window.setTimeout(() => setToast(''), 2600);
   };
 
   const handleUnlock = (e: React.FormEvent) => {
@@ -177,6 +186,19 @@ export function AdminPage({
   }
 
   const sorted = [...projects].sort((a, b) => a.order - b.order);
+  const q = searchQuery.trim().toLowerCase();
+
+  // --- PROJECT CRUD ---
+  const resetProjectForm = () => {
+    setEditingProjectId(null);
+    setName('');
+    setCategory('');
+    setUrl('');
+    setScreenshotData('');
+    setScreenshotName('');
+    setFeatured(false);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -186,34 +208,61 @@ export function AdminPage({
     setScreenshotData(dataUrl);
   };
 
-  const handleAddProject = (e: React.FormEvent) => {
+  const handleSubmitProject = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !category.trim() || !url.trim()) return;
+    const formattedUrl = url.trim().startsWith('http') ? url.trim() : `https://${url.trim()}`;
+
+    if (editingProjectId) {
+      const updated = sorted.map((p) =>
+        p.id === editingProjectId
+          ? {
+              ...p,
+              name: name.trim(),
+              category: category.trim(),
+              url: formattedUrl,
+              screenshot: screenshotData || p.screenshot,
+              featured,
+            }
+          : p
+      );
+      onUpdateProjects(updated);
+      resetProjectForm();
+      showToast('Project updated!');
+      return;
+    }
+
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const nextProject: ProjectItem = {
       id: `${id}-${Date.now()}`,
       order: sorted.length + 1,
       name: name.trim(),
       category: category.trim(),
-      url: url.trim().startsWith('http') ? url.trim() : `https://${url.trim()}`,
+      url: formattedUrl,
       screenshot: screenshotData || '/og-image.jpg',
       featured,
     };
     onUpdateProjects([...sorted, nextProject]);
-    setName('');
-    setCategory('');
-    setUrl('');
-    setScreenshotData('');
-    setScreenshotName('');
-    setFeatured(false);
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    resetProjectForm();
     showToast('Project added!');
+  };
+
+  const startEditProject = (p: ProjectItem) => {
+    setEditingProjectId(p.id);
+    setName(p.name);
+    setCategory(p.category);
+    setUrl(p.url);
+    setScreenshotData(p.screenshot);
+    setScreenshotName('Current screenshot (upload to replace)');
+    setFeatured(p.featured);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleDeleteProject = (id: string) => {
     onUpdateProjects(
       sorted.filter((p) => p.id !== id).map((p, idx) => ({ ...p, order: idx + 1 }))
     );
+    if (editingProjectId === id) resetProjectForm();
     showToast('Project removed');
   };
 
@@ -226,6 +275,17 @@ export function AdminPage({
     onUpdateProjects(copy.map((p, idx) => ({ ...p, order: idx + 1 })));
   };
 
+  // --- PRICING CRUD ---
+  const savePlansToStorage = (next: PricingPlan[], msg: string) => {
+    setPlans(next);
+    try {
+      localStorage.setItem(PRICING_STORAGE_KEY, JSON.stringify(next));
+      showToast(msg);
+    } catch {
+      showToast('Could not save pricing plans.');
+    }
+  };
+
   const handlePlanChange = (
     idx: number,
     field: keyof PricingPlan,
@@ -236,15 +296,30 @@ export function AdminPage({
     );
   };
 
-  const handleSavePlans = () => {
-    try {
-      localStorage.setItem(PRICING_STORAGE_KEY, JSON.stringify(plans));
-      showToast('Pricing plans saved!');
-    } catch {
-      showToast('Could not save pricing plans.');
-    }
+  const handleAddPlan = () => {
+    const nextIdx = String(plans.length + 1).padStart(2, '0');
+    const newPlan: PricingPlan = {
+      id: `plan-${Date.now()}`,
+      index: nextIdx,
+      name: 'New Custom Plan',
+      subtitle: 'Tailored solution for growing teams',
+      price: '₹3,000',
+      period: 'per month',
+      featured: false,
+      features: ['Custom responsive design', 'SEO & fast hosting', 'WhatsApp support'],
+      whatsappText: 'Hi! I am interested in the New Custom Plan (₹3,000/month).',
+    };
+    savePlansToStorage([...plans, newPlan], 'New pricing plan added!');
   };
 
+  const handleDeletePlan = (id: string) => {
+    const next = plans
+      .filter((p) => p.id !== id)
+      .map((p, i) => ({ ...p, index: String(i + 1).padStart(2, '0') }));
+    savePlansToStorage(next, 'Pricing plan deleted');
+  };
+
+  // --- BLOG CRUD ---
   const saveBlogs = (next: ArticleItem[]) => {
     setBlogs(next);
     try {
@@ -254,9 +329,40 @@ export function AdminPage({
     }
   };
 
-  const handleAddBlog = (e: React.FormEvent) => {
+  const resetBlogForm = () => {
+    setEditingBlogId(null);
+    setBlogTitle('');
+    setBlogCat('Strategy');
+    setBlogExcerpt('');
+    setBlogBody('');
+  };
+
+  const handleSubmitBlog = (e: React.FormEvent) => {
     e.preventDefault();
     if (!blogTitle.trim() || !blogExcerpt.trim()) return;
+    const paragraphs = blogBody.trim()
+      ? blogBody.split('\n').map((l) => l.trim()).filter(Boolean)
+      : [blogExcerpt.trim()];
+
+    if (editingBlogId) {
+      saveBlogs(
+        blogs.map((b) =>
+          b.id === editingBlogId
+            ? {
+                ...b,
+                title: blogTitle.trim(),
+                category: blogCat.trim() || 'Strategy',
+                excerpt: blogExcerpt.trim(),
+                content: paragraphs,
+              }
+            : b
+        )
+      );
+      resetBlogForm();
+      showToast('Blog post updated!');
+      return;
+    }
+
     const nextBlog: ArticleItem = {
       id: `blog-${Date.now()}`,
       order: blogs.length + 1,
@@ -265,17 +371,23 @@ export function AdminPage({
       readTime: '4 min read',
       date: 'Dec 2026',
       excerpt: blogExcerpt.trim(),
-      content: blogBody.trim()
-        ? blogBody.split('\n').filter(Boolean)
-        : [blogExcerpt.trim()],
+      content: paragraphs,
     };
     saveBlogs([...blogs, nextBlog]);
-    setBlogTitle('');
-    setBlogExcerpt('');
-    setBlogBody('');
+    resetBlogForm();
     showToast('Blog post published!');
   };
 
+  const startEditBlog = (b: ArticleItem) => {
+    setEditingBlogId(b.id);
+    setBlogTitle(b.title);
+    setBlogCat(b.category);
+    setBlogExcerpt(b.excerpt);
+    setBlogBody(b.content.join('\n\n'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // --- FAQ CRUD ---
   const saveFaqs = (next: FaqItem[]) => {
     setFaqs(next);
     try {
@@ -285,17 +397,102 @@ export function AdminPage({
     }
   };
 
-  const handleAddFaq = (e: React.FormEvent) => {
+  const resetFaqForm = () => {
+    setEditingFaqId(null);
+    setFaqQ('');
+    setFaqA('');
+  };
+
+  const handleSubmitFaq = (e: React.FormEvent) => {
     e.preventDefault();
     if (!faqQ.trim() || !faqA.trim()) return;
+
+    if (editingFaqId) {
+      saveFaqs(
+        faqs.map((f) =>
+          f.id === editingFaqId
+            ? { ...f, question: faqQ.trim(), answer: faqA.trim() }
+            : f
+        )
+      );
+      resetFaqForm();
+      showToast('FAQ updated!');
+      return;
+    }
+
     saveFaqs([
       ...faqs,
       { id: `faq-${Date.now()}`, question: faqQ.trim(), answer: faqA.trim() },
     ]);
-    setFaqQ('');
-    setFaqA('');
+    resetFaqForm();
     showToast('FAQ added!');
   };
+
+  const startEditFaq = (f: FaqItem) => {
+    setEditingFaqId(f.id);
+    setFaqQ(f.question);
+    setFaqA(f.answer);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // --- BACKUP EXPORT / IMPORT ---
+  const handleExportBackup = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      projects: sorted,
+      plans,
+      blogs,
+      faqs,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const dlUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = dlUrl;
+    a.download = 'globalcloudshift-backup.json';
+    a.click();
+    URL.revokeObjectURL(dlUrl);
+    showToast('Backup JSON downloaded!');
+  };
+
+  const handleImportBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (Array.isArray(data.projects)) onUpdateProjects(data.projects);
+        if (Array.isArray(data.plans)) savePlansToStorage(data.plans, 'Backup imported!');
+        if (Array.isArray(data.blogs)) saveBlogs(data.blogs);
+        if (Array.isArray(data.faqs)) saveFaqs(data.faqs);
+        showToast('Full backup restored!');
+      } catch {
+        showToast('Invalid JSON backup file.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const filteredProjects = q
+    ? sorted.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
+      )
+    : sorted;
+
+  const filteredBlogs = q
+    ? blogs.filter(
+        (b) =>
+          b.title.toLowerCase().includes(q) || b.category.toLowerCase().includes(q)
+      )
+    : blogs;
+
+  const filteredFaqs = q
+    ? faqs.filter(
+        (f) =>
+          f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q)
+      )
+    : faqs;
 
   return (
     <div className="gcs-admin-app">
@@ -308,14 +505,14 @@ export function AdminPage({
         <nav className="gcs-admin-nav">
           <button
             type="button"
-            onClick={() => setActiveTab('overview')}
+            onClick={() => { setActiveTab('overview'); setSearchQuery(''); }}
             className={`gcs-nav-item${activeTab === 'overview' ? ' is-active' : ''}`}
           >
             <span className="gcs-nav-left"><LayoutDashboard size={16} /> Overview</span>
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('projects')}
+            onClick={() => { setActiveTab('projects'); setSearchQuery(''); }}
             className={`gcs-nav-item${activeTab === 'projects' ? ' is-active' : ''}`}
           >
             <span className="gcs-nav-left"><FolderKanban size={16} /> Projects</span>
@@ -323,7 +520,7 @@ export function AdminPage({
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('pricing')}
+            onClick={() => { setActiveTab('pricing'); setSearchQuery(''); }}
             className={`gcs-nav-item${activeTab === 'pricing' ? ' is-active' : ''}`}
           >
             <span className="gcs-nav-left"><CreditCard size={16} /> Pricing Plans</span>
@@ -331,7 +528,7 @@ export function AdminPage({
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('blog')}
+            onClick={() => { setActiveTab('blog'); setSearchQuery(''); }}
             className={`gcs-nav-item${activeTab === 'blog' ? ' is-active' : ''}`}
           >
             <span className="gcs-nav-left"><BookOpen size={16} /> Blog Posts</span>
@@ -339,11 +536,18 @@ export function AdminPage({
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('faqs')}
+            onClick={() => { setActiveTab('faqs'); setSearchQuery(''); }}
             className={`gcs-nav-item${activeTab === 'faqs' ? ' is-active' : ''}`}
           >
             <span className="gcs-nav-left"><HelpCircle size={16} /> FAQs</span>
             <span className="gcs-nav-pill">{faqs.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setActiveTab('backup'); setSearchQuery(''); }}
+            className={`gcs-nav-item${activeTab === 'backup' ? ' is-active' : ''}`}
+          >
+            <span className="gcs-nav-left"><Settings size={16} /> Backup &amp; Data</span>
           </button>
         </nav>
 
@@ -374,7 +578,9 @@ export function AdminPage({
         {activeTab === 'overview' && (
           <div className="gcs-admin-section">
             <h1 className="gcs-page-title">Dashboard Overview</h1>
-            <p className="gcs-page-sub">Manage your websites, pricing plans, blog posts, and FAQs from one place.</p>
+            <p className="gcs-page-sub">
+              Full CRUD control over your Projects, Pricing Plans, Blog Posts, and FAQs.
+            </p>
 
             <div className="gcs-stats-grid">
               <button type="button" onClick={() => setActiveTab('projects')} className="gcs-stat-card">
@@ -400,10 +606,19 @@ export function AdminPage({
         {activeTab === 'projects' && (
           <div className="gcs-admin-section">
             <h1 className="gcs-page-title">Manage Projects</h1>
-            <p className="gcs-page-sub">Upload a screenshot from your device, add live links, and reorder projects.</p>
+            <p className="gcs-page-sub">Create, edit, upload screenshots, reorder, or delete projects.</p>
 
-            <form onSubmit={handleAddProject} className="admin-form">
-              <h2 className="info-heading" style={{ marginTop: 0 }}>Add New Project</h2>
+            <form onSubmit={handleSubmitProject} className="admin-form">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h2 className="info-heading" style={{ marginTop: 0 }}>
+                  {editingProjectId ? 'Edit Project' : 'Add New Project'}
+                </h2>
+                {editingProjectId && (
+                  <button type="button" onClick={resetProjectForm} className="admin-icon-btn" title="Cancel Edit">
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
               <div className="admin-form-grid">
                 <input
                   type="text"
@@ -454,36 +669,46 @@ export function AdminPage({
                     checked={featured}
                     onChange={(e) => setFeatured(e.target.checked)}
                   />
-                  <span>Featured (Full-width card)</span>
+                  <span>Featured card</span>
                 </label>
                 <button type="submit" className="pricing-cta pricing-cta-solid">
-                  <Plus size={16} />
-                  <span>Add Project</span>
+                  {editingProjectId ? <Save size={15} /> : <Plus size={16} />}
+                  <span>{editingProjectId ? 'Update Project' : 'Add Project'}</span>
                 </button>
               </div>
             </form>
 
-            <div className="admin-list" style={{ marginTop: '1.5rem' }}>
-              {sorted.length === 0 && (
-                <p className="info-text">No projects added yet. Use the form above to add one.</p>
-              )}
-              {sorted.map((project, index) => (
+            <div className="gcs-search-bar">
+              <Search size={15} />
+              <input
+                type="text"
+                placeholder="Search projects by name or category..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="admin-list">
+              {filteredProjects.map((project, index) => (
                 <div key={project.id} className="admin-row">
                   <div className="admin-row-info">
-                    <span className="project-number">{String(project.order).padStart(2, '0')}</span>
+                    <img src={project.screenshot} alt={project.name} className="gcs-upload-thumb" />
                     <div>
                       <div className="admin-row-name">{project.name}</div>
                       <div className="admin-row-meta">{project.category} · {project.url}</div>
                     </div>
                   </div>
                   <div className="admin-row-actions">
-                    <button type="button" onClick={() => handleMoveProject(index, -1)} disabled={index === 0} className="admin-icon-btn">
+                    <button type="button" onClick={() => startEditProject(project)} className="admin-icon-btn" title="Edit">
+                      <Pencil size={14} />
+                    </button>
+                    <button type="button" onClick={() => handleMoveProject(index, -1)} disabled={index === 0} className="admin-icon-btn" title="Move Up">
                       <ArrowUp size={15} />
                     </button>
-                    <button type="button" onClick={() => handleMoveProject(index, 1)} disabled={index === sorted.length - 1} className="admin-icon-btn">
+                    <button type="button" onClick={() => handleMoveProject(index, 1)} disabled={index === filteredProjects.length - 1} className="admin-icon-btn" title="Move Down">
                       <ArrowDown size={15} />
                     </button>
-                    <button type="button" onClick={() => handleDeleteProject(project.id)} className="admin-icon-btn is-danger">
+                    <button type="button" onClick={() => handleDeleteProject(project.id)} className="admin-icon-btn is-danger" title="Delete">
                       <Trash2 size={15} />
                     </button>
                   </div>
@@ -498,17 +723,38 @@ export function AdminPage({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
               <div>
                 <h1 className="gcs-page-title" style={{ marginBottom: '0.25rem' }}>Pricing Plans</h1>
-                <p className="gcs-page-sub" style={{ marginBottom: 0 }}>Edit plan names, monthly prices, and features.</p>
+                <p className="gcs-page-sub" style={{ marginBottom: 0 }}>Create, edit, or delete monthly pricing tiers.</p>
               </div>
-              <button type="button" onClick={handleSavePlans} className="pricing-cta pricing-cta-solid">
-                <Save size={15} />
-                <span>Save All Pricing Changes</span>
-              </button>
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <button type="button" onClick={handleAddPlan} className="pricing-cta" style={{ width: 'auto' }}>
+                  <Plus size={15} />
+                  <span>Add New Plan</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => savePlansToStorage(plans, 'Pricing plans saved!')}
+                  className="pricing-cta pricing-cta-solid"
+                >
+                  <Save size={15} />
+                  <span>Save All Changes</span>
+                </button>
+              </div>
             </div>
 
             <div className="admin-list">
               {plans.map((plan, idx) => (
                 <div key={plan.id} className="admin-form">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                    <span className="pricing-index">PLAN {plan.index}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePlan(plan.id)}
+                      className="admin-icon-btn is-danger"
+                      title="Delete Plan"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
                   <div className="admin-form-grid" style={{ marginTop: 0 }}>
                     <input
                       type="text"
@@ -570,10 +816,19 @@ export function AdminPage({
         {activeTab === 'blog' && (
           <div className="gcs-admin-section">
             <h1 className="gcs-page-title">Blog Posts</h1>
-            <p className="gcs-page-sub">Publish new articles or remove existing posts.</p>
+            <p className="gcs-page-sub">Create, edit, search, or delete blog articles.</p>
 
-            <form onSubmit={handleAddBlog} className="admin-form">
-              <h2 className="info-heading" style={{ marginTop: 0 }}>Add New Blog Post</h2>
+            <form onSubmit={handleSubmitBlog} className="admin-form">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h2 className="info-heading" style={{ marginTop: 0 }}>
+                  {editingBlogId ? 'Edit Blog Post' : 'Add New Blog Post'}
+                </h2>
+                {editingBlogId && (
+                  <button type="button" onClick={resetBlogForm} className="admin-icon-btn" title="Cancel Edit">
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
               <div className="admin-form-grid">
                 <input
                   type="text"
@@ -611,14 +866,24 @@ export function AdminPage({
               <div className="admin-form-footer">
                 <span />
                 <button type="submit" className="pricing-cta pricing-cta-solid">
-                  <Plus size={16} />
-                  <span>Publish Blog Post</span>
+                  {editingBlogId ? <Save size={15} /> : <Plus size={16} />}
+                  <span>{editingBlogId ? 'Update Blog Post' : 'Publish Blog Post'}</span>
                 </button>
               </div>
             </form>
 
-            <div className="admin-list" style={{ marginTop: '1.5rem' }}>
-              {blogs.map((b, idx) => (
+            <div className="gcs-search-bar">
+              <Search size={15} />
+              <input
+                type="text"
+                placeholder="Search blog posts..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="admin-list">
+              {filteredBlogs.map((b, idx) => (
                 <div key={b.id} className="admin-row">
                   <div className="admin-row-info">
                     <span className="project-number">{String(idx + 1).padStart(2, '0')}</span>
@@ -627,16 +892,23 @@ export function AdminPage({
                       <div className="admin-row-meta">{b.category} · {b.readTime}</div>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      saveBlogs(blogs.filter((item) => item.id !== b.id));
-                      showToast('Blog post deleted');
-                    }}
-                    className="admin-icon-btn is-danger"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  <div className="admin-row-actions">
+                    <button type="button" onClick={() => startEditBlog(b)} className="admin-icon-btn" title="Edit">
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        saveBlogs(blogs.filter((item) => item.id !== b.id));
+                        if (editingBlogId === b.id) resetBlogForm();
+                        showToast('Blog post deleted');
+                      }}
+                      className="admin-icon-btn is-danger"
+                      title="Delete"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -646,10 +918,19 @@ export function AdminPage({
         {activeTab === 'faqs' && (
           <div className="gcs-admin-section">
             <h1 className="gcs-page-title">FAQs</h1>
-            <p className="gcs-page-sub">Manage Frequently Asked Questions shown on /faq.</p>
+            <p className="gcs-page-sub">Create, edit, search, or delete FAQs shown on /faq.</p>
 
-            <form onSubmit={handleAddFaq} className="admin-form">
-              <h2 className="info-heading" style={{ marginTop: 0 }}>Add New FAQ</h2>
+            <form onSubmit={handleSubmitFaq} className="admin-form">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h2 className="info-heading" style={{ marginTop: 0 }}>
+                  {editingFaqId ? 'Edit FAQ' : 'Add New FAQ'}
+                </h2>
+                {editingFaqId && (
+                  <button type="button" onClick={resetFaqForm} className="admin-icon-btn" title="Cancel Edit">
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
               <input
                 type="text"
                 placeholder="Question"
@@ -670,14 +951,24 @@ export function AdminPage({
               <div className="admin-form-footer">
                 <span />
                 <button type="submit" className="pricing-cta pricing-cta-solid">
-                  <Plus size={16} />
-                  <span>Add FAQ</span>
+                  {editingFaqId ? <Save size={15} /> : <Plus size={16} />}
+                  <span>{editingFaqId ? 'Update FAQ' : 'Add FAQ'}</span>
                 </button>
               </div>
             </form>
 
-            <div className="admin-list" style={{ marginTop: '1.5rem' }}>
-              {faqs.map((f, idx) => (
+            <div className="gcs-search-bar">
+              <Search size={15} />
+              <input
+                type="text"
+                placeholder="Search FAQs..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="admin-list">
+              {filteredFaqs.map((f, idx) => (
                 <div key={f.id} className="admin-row">
                   <div className="admin-row-info">
                     <span className="project-number">{String(idx + 1).padStart(2, '0')}</span>
@@ -686,18 +977,52 @@ export function AdminPage({
                       <div className="admin-row-meta">{f.answer}</div>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      saveFaqs(faqs.filter((item) => item.id !== f.id));
-                      showToast('FAQ deleted');
-                    }}
-                    className="admin-icon-btn is-danger"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  <div className="admin-row-actions">
+                    <button type="button" onClick={() => startEditFaq(f)} className="admin-icon-btn" title="Edit">
+                      <Pencil size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        saveFaqs(faqs.filter((item) => item.id !== f.id));
+                        if (editingFaqId === f.id) resetFaqForm();
+                        showToast('FAQ deleted');
+                      }}
+                      className="admin-icon-btn is-danger"
+                      title="Delete"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
                 </div>
               ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'backup' && (
+          <div className="gcs-admin-section">
+            <h1 className="gcs-page-title">Backup &amp; Data Transfer</h1>
+            <p className="gcs-page-sub">
+              Export all your Projects, Pricing Plans, Blog Posts, and FAQs as a JSON file, or restore a backup.
+            </p>
+
+            <div className="admin-form" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <button type="button" onClick={handleExportBackup} className="pricing-cta pricing-cta-solid">
+                <Download size={15} />
+                <span>Export Backup JSON</span>
+              </button>
+
+              <label className="gcs-upload-btn" style={{ flex: 'none' }}>
+                <Upload size={15} />
+                <span>Import Backup JSON</span>
+                <input
+                  type="file"
+                  accept="application/json"
+                  onChange={handleImportBackup}
+                  style={{ display: 'none' }}
+                />
+              </label>
             </div>
           </div>
         )}
