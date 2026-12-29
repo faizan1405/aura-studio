@@ -1,6 +1,6 @@
 import { MessageCircle } from 'lucide-react';
 
-export type AppRoute = 'home' | 'about' | 'pricing' | 'terms' | 'admin';
+export type AppRoute = 'home' | 'about' | 'pricing' | 'blog' | 'faq' | 'terms' | 'admin';
 
 interface NavbarProps {
   currentRoute: AppRoute;
@@ -12,7 +12,9 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
     { route: 'home', label: 'Home' },
     { route: 'about', label: 'About' },
     { route: 'pricing', label: 'Pricing' },
-    { route: 'terms', label: 'Terms & Conditions' },
+    { route: 'blog', label: 'Blog' },
+    { route: 'faq', label: 'FAQ' },
+    { route: 'terms', label: 'Terms' },
   ];
 
   return (

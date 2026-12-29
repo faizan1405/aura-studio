@@ -9,14 +9,18 @@ import { ProjectCard } from './components/ProjectCard';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
 import { Navbar, type AppRoute } from './components/Navbar';
-import { ArticlesSection } from './components/ArticlesSection';
-import { FaqSection } from './components/FaqSection';
 
 const PricingPage = lazy(() =>
   import('./components/PricingPage').then((m) => ({ default: m.PricingPage }))
 );
 const AboutPage = lazy(() =>
   import('./components/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const BlogPage = lazy(() =>
+  import('./components/BlogPage').then((m) => ({ default: m.BlogPage }))
+);
+const FaqPage = lazy(() =>
+  import('./components/FaqPage').then((m) => ({ default: m.FaqPage }))
 );
 const TermsPage = lazy(() =>
   import('./components/TermsPage').then((m) => ({ default: m.TermsPage }))
@@ -80,6 +84,8 @@ function getProjectCategoryGroup(id: string): Exclude<CategoryFilter, 'all'> {
 function getRouteFromPath(pathname: string): AppRoute {
   if (pathname === '/pricing') return 'pricing';
   if (pathname === '/about') return 'about';
+  if (pathname === '/blog') return 'blog';
+  if (pathname === '/faq') return 'faq';
   if (pathname === '/terms') return 'terms';
   if (pathname === '/admin') return 'admin';
   return 'home';
@@ -362,6 +368,32 @@ export function App() {
     );
   }
 
+  if (route === 'blog') {
+    return (
+      <div ref={mainRef}>
+        <CustomCursor active={cursorActive} />
+        <Navbar currentRoute={route} onNavigate={navigateTo} />
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+          <BlogPage />
+        </Suspense>
+        <Footer onBackToTop={handleBackToTop} />
+      </div>
+    );
+  }
+
+  if (route === 'faq') {
+    return (
+      <div ref={mainRef}>
+        <CustomCursor active={cursorActive} />
+        <Navbar currentRoute={route} onNavigate={navigateTo} />
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+          <FaqPage />
+        </Suspense>
+        <Footer onBackToTop={handleBackToTop} />
+      </div>
+    );
+  }
+
   if (route === 'terms') {
     return (
       <div ref={mainRef}>
@@ -484,10 +516,6 @@ export function App() {
           );
         })}
       </main>
-
-      <ArticlesSection />
-
-      <FaqSection />
 
       <Footer onBackToTop={handleBackToTop} />
     </div>

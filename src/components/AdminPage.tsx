@@ -215,59 +215,73 @@ export function AdminPage({
   };
 
   return (
-    <div className="info-page">
-      <header className="hero">
-        <div className="editorial-container">
-          <div className="hero-top-row">
-            <span className="hero-eyebrow">PRIVATE ADMIN PANEL</span>
-            <button
-              type="button"
-              onClick={() => {
-                onResetProjects();
-                saveBlogs(ARTICLES);
-                saveFaqs(FAQS);
-              }}
-              className="pricing-back-link"
-            >
-              <RotateCcw size={14} />
-              <span>Reset All to Default</span>
-            </button>
-          </div>
-          <h1 className="hero-title" style={{ maxWidth: '16ch' }}>
-            Manage <em>Everything</em>
-          </h1>
-          <p className="hero-subtitle">
-            Add, remove, or reorder Projects, Blog Posts, and FAQs.
-          </p>
-
-          <div className="category-bar" style={{ marginTop: '1.5rem' }}>
-            <button
-              type="button"
-              onClick={() => setActiveTab('projects')}
-              className={`category-pill${activeTab === 'projects' ? ' is-active' : ''}`}
-            >
-              Projects ({sorted.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('blog')}
-              className={`category-pill${activeTab === 'blog' ? ' is-active' : ''}`}
-            >
-              Blog Posts ({blogs.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('faqs')}
-              className={`category-pill${activeTab === 'faqs' ? ' is-active' : ''}`}
-            >
-              FAQs ({faqs.length})
-            </button>
-          </div>
+    <div className="admin-shell editorial-container">
+      <aside className="admin-sidebar" aria-label="Admin Navigation">
+        <div className="admin-sidebar-brand">
+          <span className="hero-eyebrow">ADMIN PANEL</span>
+          <h1 className="admin-sidebar-title">Global Cloudshift</h1>
         </div>
-      </header>
 
-      <section className="info-section">
-        <div className="editorial-container admin-layout">
+        <nav className="admin-sidebar-nav">
+          <button
+            type="button"
+            onClick={() => setActiveTab('projects')}
+            className={`admin-side-btn${activeTab === 'projects' ? ' is-active' : ''}`}
+          >
+            <span>Projects</span>
+            <span className="admin-side-count">{sorted.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('blog')}
+            className={`admin-side-btn${activeTab === 'blog' ? ' is-active' : ''}`}
+          >
+            <span>Blog Posts</span>
+            <span className="admin-side-count">{blogs.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('faqs')}
+            className={`admin-side-btn${activeTab === 'faqs' ? ' is-active' : ''}`}
+          >
+            <span>FAQs</span>
+            <span className="admin-side-count">{faqs.length}</span>
+          </button>
+        </nav>
+
+        <div className="admin-sidebar-footer">
+          <button
+            type="button"
+            onClick={() => {
+              onResetProjects();
+              saveBlogs(ARTICLES);
+              saveFaqs(FAQS);
+            }}
+            className="admin-side-btn"
+          >
+            <RotateCcw size={14} />
+            <span>Reset All</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setUnlocked(false);
+              try {
+                sessionStorage.removeItem(AUTH_KEY);
+              } catch {
+                // ignore
+              }
+            }}
+            className="admin-side-btn"
+          >
+            <Lock size={14} />
+            <span>Lock Admin</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="admin-main">
+        <div className="admin-layout">
           {activeTab === 'projects' && (
             <>
               <form onSubmit={handleAddProject} className="admin-form">
@@ -494,7 +508,7 @@ export function AdminPage({
             </>
           )}
         </div>
-      </section>
+      </div>
     </div>
   );
 }
