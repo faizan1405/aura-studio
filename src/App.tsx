@@ -28,6 +28,7 @@ const AdminPage = lazy(() =>
 const STORAGE_KEY = 'aura_studio_projects_v1';
 
 const ECOMMERCE_IDS = new Set([
+  'gcs-ecommerce',
   'poedagar-horology',
   'terra-roast',
   'kalavruti-couture',
@@ -48,6 +49,7 @@ const ECOMMERCE_IDS = new Set([
 ]);
 
 const ARCHITECTURE_IDS = new Set([
+  'gcs-business',
   'marble-foundation',
   'atelier-interior',
   'anj-designs',
@@ -57,6 +59,7 @@ const ARCHITECTURE_IDS = new Set([
 ]);
 
 const LIFESTYLE_IDS = new Set([
+  'gcs-3d',
   'bmw-m4-showcase',
   'vandenberg-atelier',
   'silver-circle-travel',
