@@ -93,40 +93,6 @@ function getRouteFromPath(pathname: string): AppRoute {
 
 gsap.registerPlugin(ScrollTrigger);
 
-type LayoutBlock =
-  | { type: 'featured'; item: ProjectItem }
-  | { type: 'pair'; items: [ProjectItem, ProjectItem]; reverse: boolean };
-
-function buildEditorialLayout(projects: ProjectItem[]): LayoutBlock[] {
-  const sorted = [...projects].sort((a, b) => a.order - b.order);
-  const blocks: LayoutBlock[] = [];
-  let i = 0;
-  let pairIndex = 0;
-
-  while (i < sorted.length) {
-    const current = sorted[i];
-    if (current.featured || i === sorted.length - 1) {
-      blocks.push({ type: 'featured', item: current });
-      i += 1;
-    } else {
-      const next = sorted[i + 1];
-      if (next && !next.featured) {
-        blocks.push({
-          type: 'pair',
-          items: [current, next],
-          reverse: pairIndex % 2 === 1,
-        });
-        pairIndex += 1;
-        i += 2;
-      } else {
-        blocks.push({ type: 'featured', item: current });
-        i += 1;
-      }
-    }
-  }
-  return blocks;
-}
-
 export function App() {
   const mainRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -175,21 +141,10 @@ export function App() {
     }
   };
 
-  const handleResetProjects = () => {
-    setProjects(PROJECTS);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore storage errors
-    }
-  };
-
   const filteredProjects = projects.filter((p) => {
     if (categoryFilter === 'all') return true;
     return getProjectCategoryGroup(p.id) === categoryFilter;
   });
-
-  const blocks = buildEditorialLayout(filteredProjects);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -410,16 +365,13 @@ export function App() {
   if (route === 'admin') {
     return (
       <div ref={mainRef}>
-        <CustomCursor active={cursorActive} />
-        <Navbar currentRoute={route} onNavigate={navigateTo} />
-        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+        <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
           <AdminPage
             projects={projects}
             onUpdateProjects={handleUpdateProjects}
-            onResetProjects={handleResetProjects}
+            onNavigateHome={() => navigateTo('home')}
           />
         </Suspense>
-        <Footer onBackToTop={handleBackToTop} />
       </div>
     );
   }
@@ -479,42 +431,18 @@ export function App() {
       </section>
 
       <main className="showcase editorial-container">
-        {blocks.map((block) => {
-          if (block.type === 'featured') {
-            return (
-              <div key={block.item.id} className="showcase-row-featured">
-                <ProjectCard
-                  project={block.item}
-                  variant="featured"
-                  onCursorChange={setCursorActive}
-                />
-              </div>
-            );
-          }
-
-          const [first, second] = block.items;
-          return (
-            <div
-              key={`${first.id}-${second.id}`}
-              className={`showcase-row-pair ${block.reverse ? 'reverse' : ''}`}
-            >
-              <div className={block.reverse ? 'pair-offset' : ''}>
-                <ProjectCard
-                  project={first}
-                  variant={block.reverse ? 'portrait' : 'standard'}
-                  onCursorChange={setCursorActive}
-                />
-              </div>
-              <div className={block.reverse ? '' : 'pair-offset'}>
-                <ProjectCard
-                  project={second}
-                  variant={block.reverse ? 'standard' : 'portrait'}
-                  onCursorChange={setCursorActive}
-                />
-              </div>
-            </div>
-          );
-        })}
+        <div className="showcase-grid-2col">
+          {[...filteredProjects]
+            .sort((a, b) => a.order - b.order)
+            .map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                variant={project.featured ? 'featured' : 'standard'}
+                onCursorChange={setCursorActive}
+              />
+            ))}
+        </div>
       </main>
 
       <Footer onBackToTop={handleBackToTop} />

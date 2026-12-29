@@ -4,6 +4,18 @@ import { ARTICLES, type ArticleItem } from '../data/articles';
 
 export function BlogPage() {
   const [selectedPost, setSelectedPost] = useState<ArticleItem | null>(null);
+  const posts: ArticleItem[] = (() => {
+    try {
+      const saved = localStorage.getItem('gcs_blog_posts_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return ARTICLES;
+  })();
 
   if (selectedPost) {
     return (
@@ -71,7 +83,7 @@ export function BlogPage() {
         <div className="editorial-container">
           <div className="hero-top-row">
             <span className="hero-eyebrow">INSIGHTS &amp; BLOG</span>
-            <span className="hero-count">{ARTICLES.length} Posts</span>
+            <span className="hero-count">{posts.length} Posts</span>
           </div>
           <h1 className="hero-title" style={{ maxWidth: '16ch' }}>
             Global Cloudshift <em>Blog</em>
@@ -84,7 +96,7 @@ export function BlogPage() {
 
       <section className="articles-section editorial-container" style={{ borderTop: 'none', paddingTop: '3rem' }}>
         <div className="articles-grid">
-          {ARTICLES.map((article) => (
+          {posts.map((article) => (
             <article key={article.id} className="article-card">
               <div className="article-card-top">
                 <span className="article-category">{article.category}</span>

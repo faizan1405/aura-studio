@@ -22,6 +22,9 @@ export function Footer({ onBackToTop }: FooterProps) {
           <p className="footer-end">
             Curated Websites, E-commerce &amp; Monthly Plans · © {new Date().getFullYear()}
           </p>
+          <p className="footer-end" style={{ marginTop: '0.35rem', opacity: 0.85, maxWidth: '58ch' }}>
+            Office: Innov8 Coworking Space, Regal Building, Connaught Circle, Hanuman Road Area, Connaught Place, New Delhi, Delhi
+          </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>

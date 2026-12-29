@@ -64,12 +64,12 @@ export function AboutPage({ onNavigatePricing }: AboutPageProps) {
         <div className="editorial-container" style={{ marginTop: '3rem' }}>
           <div className="pricing-custom-banner">
             <div>
-              <span className="hero-eyebrow">READY TO START?</span>
+              <span className="hero-eyebrow">VISIT OUR OFFICE</span>
               <h3 className="pricing-custom-title">
-                Explore our plans or chat with us directly.
+                Connaught Place, New Delhi
               </h3>
               <p className="pricing-custom-desc">
-                Reach out on WhatsApp (+91 98737 21207) for a quick consultation.
+                Innov8 Coworking Space, Regal Building, Connaught Circle, Hanuman Road Area, Connaught Place, New Delhi, Delhi · WhatsApp: +91 98737 21207
               </p>
             </div>
             <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
