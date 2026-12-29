@@ -160,4 +160,154 @@ export const ARTICLES: ArticleItem[] = [
       'Our tiered plans—₹2,500/month for Standard and ₹4,500/month for Advanced—let you scale at your own pace.',
     ],
   },
+  {
+    id: 'core-web-vitals-2026',
+    order: 11,
+    title: 'Core Web Vitals Explained: LCP, INP, and CLS for Business Owners',
+    category: 'Performance & Speed',
+    readTime: '4 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Google measures real user experience through three core metrics. Here is how keeping CLS at zero protects your search rankings.',
+    content: [
+      'Largest Contentful Paint (LCP) measures how fast your main hero content appears, while Interaction to Next Paint (INP) tracks responsiveness.',
+      'Cumulative Layout Shift (CLS) ensures images and buttons never jump around while loading—achieved by setting explicit width and height attributes.',
+      'Every Global Cloudshift site is engineered to score 95+ across Core Web Vitals.',
+    ],
+  },
+  {
+    id: 'b2b-lead-generation-websites',
+    order: 12,
+    title: 'Designing B2B Websites That Turn Visitors into Qualified Leads',
+    category: 'Business',
+    readTime: '4 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Clear value propositions, transparent pricing, and zero-friction WhatsApp CTAs outperform vague corporate brochures.',
+    content: [
+      'B2B buyers want clarity fast: what you do, who you serve, what it costs, and how to reach you.',
+      'Pairing an authoritative About page with transparent monthly pricing builds immediate credibility.',
+      'Direct WhatsApp CTAs let decision-makers start a conversation in seconds.',
+    ],
+  },
+  {
+    id: 'custom-domain-branding-trust',
+    order: 13,
+    title: 'Why a Custom Domain Matters More Than Social Media Profiles Alone',
+    category: 'Branding',
+    readTime: '3 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Owning your .com or .in domain gives your business permanent credibility, better SEO, and full control over customer experience.',
+    content: [
+      'Social media algorithms change overnight, but your custom domain is an asset you own permanently.',
+      'A branded domain like globalcloudshift.com looks professional on business cards, invoices, and WhatsApp link previews.',
+      'It also unlocks Google Search indexing and structured rich results.',
+    ],
+  },
+  {
+    id: 'open-graph-whatsapp-previews',
+    order: 14,
+    title: 'How Open Graph Tags Control Your WhatsApp & LinkedIn Link Previews',
+    category: 'SEO',
+    readTime: '3 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Never let a random image appear when clients share your link. Configure og:image, og:title, and og:description properly.',
+    content: [
+      'When someone shares your website on WhatsApp, LinkedIn, or X, the platform reads your Open Graph meta tags.',
+      'Using a dedicated 1200x630 brand card for og:image ensures your logo and tagline appear crisp and consistent every time.',
+      'Pair it with Twitter Card tags for complete cross-platform coverage.',
+    ],
+  },
+  {
+    id: 'architecture-interior-websites',
+    order: 15,
+    title: 'Visual Storytelling for Architecture & Interior Design Studios',
+    category: 'UI/UX Design',
+    readTime: '4 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Large-format photography, clean whitespace, and subtle scroll reveals let your spatial work speak for itself.',
+    content: [
+      'Architecture and interior studios rely on visual trust. Overcrowded layouts distract from your photography.',
+      'Using disciplined grid spacing and smooth scroll-triggered reveals creates an editorial gallery feel.',
+      'Clients can browse projects effortlessly and book a consultation in one tap.',
+    ],
+  },
+  {
+    id: 'local-seo-for-service-businesses',
+    order: 16,
+    title: 'Local SEO Essentials for Clinics, Consultants, and Agencies',
+    category: 'SEO',
+    readTime: '4 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Structured JSON-LD schema, fast mobile pages, and clear service descriptions help local clients find you first.',
+    content: [
+      'Local customers search on mobile with high intent. If your website is slow or missing structured data, competitors win the click.',
+      'Adding Organization JSON-LD schema with your phone number and social profiles helps Google verify your business.',
+      'Combine that with a clean sitemap.xml and robots.txt for reliable indexing.',
+    ],
+  },
+  {
+    id: 'choosing-right-ecommerce-tier',
+    order: 17,
+    title: 'Standard vs. Advanced E-commerce: Matching Features to Your Stage',
+    category: 'E-commerce',
+    readTime: '4 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Avoid overpaying for unused enterprise tools. Start with what converts today and upgrade seamlessly as order volume grows.',
+    content: [
+      'Early-stage stores need a clean catalog, fast mobile browsing, and direct WhatsApp or simple checkout.',
+      'Scaling brands benefit from automated payment gateways, order tracking, and advanced filtering.',
+      'Our ₹2,500/month Standard and ₹4,500/month Advanced plans are built for both stages.',
+    ],
+  },
+  {
+    id: 'glassmorphism-and-micro-interactions',
+    order: 18,
+    title: 'Using Glassmorphism and Micro-Interactions Without Hurting Speed',
+    category: 'Design Systems',
+    readTime: '4 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Subtle backdrop blurs, crisp borders, and GPU-accelerated hover lifts elevate perceived quality at 60fps.',
+    content: [
+      'Modern interfaces feel alive when buttons and cards respond smoothly to user input.',
+      'By animating only GPU-composited properties like transform and opacity—and disabling heavy tilt on touch devices—your site stays silky smooth.',
+      'The result is a premium feel on both desktop and mobile.',
+    ],
+  },
+  {
+    id: 'website-security-and-headers',
+    order: 19,
+    title: 'Essential Security Headers Every Modern Website Should Ship With',
+    category: 'Infrastructure',
+    readTime: '3 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Protect your visitors and boost trust with HTTPS, nosniff, and strict referrer policies configured at the server level.',
+    content: [
+      'Security is not just for banks. Every business website should enforce HTTPS and ship with X-Content-Type-Options: nosniff.',
+      'Adding a clean Referrer-Policy protects user privacy while keeping analytics accurate.',
+      'These headers are lightweight, zero-cost, and standard across our deployments.',
+    ],
+  },
+  {
+    id: 'from-idea-to-live-website',
+    order: 20,
+    title: 'From Idea to Live Website in Days: How Global Cloudshift Works',
+    category: 'Strategy',
+    readTime: '3 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Pick a plan, share your brand details on WhatsApp, and launch a fast, SEO-ready website without technical headaches.',
+    content: [
+      'Building a website does not have to take months of meetings. Start by choosing Portfolio, Business Informative, or E-commerce.',
+      'Share your logo, content, and domain preferences directly on WhatsApp (+91 98737 21207).',
+      'We handle design, speed optimization, SEO setup, and hosting so you can launch fast.',
+    ],
+  },
 ];
