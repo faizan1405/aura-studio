@@ -42,6 +42,16 @@ export function BlogPage({ slug, onOpenPost }: BlogPageProps) {
               {selectedPost.title}
             </h1>
 
+            {selectedPost.image && (
+              <div className="blog-reader-cover">
+                <img
+                  src={selectedPost.image}
+                  alt={selectedPost.title}
+                  loading="eager"
+                />
+              </div>
+            )}
+
             <div className="blog-reader-card">
               {selectedPost.content.map((para, idx) => (
                 <p key={idx} className="blog-reader-para">
@@ -93,6 +103,23 @@ export function BlogPage({ slug, onOpenPost }: BlogPageProps) {
         <div className="articles-grid">
           {posts.map((article) => (
             <article key={article.id} className="article-card">
+              {article.image && (
+                <button
+                  type="button"
+                  onClick={() => onOpenPost(article.id)}
+                  className="article-cover-wrap"
+                  aria-label={`Read ${article.title}`}
+                >
+                  <img
+                    src={article.image}
+                    alt={article.title}
+                    className="article-cover-img"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              )}
+
               <div className="article-card-top">
                 <span className="article-category">{article.category}</span>
                 <span className="article-meta">

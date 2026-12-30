@@ -7,6 +7,7 @@ export interface ArticleItem {
   category: string;
   readTime: string;
   date: string;
+  image?: string;
   excerpt: string;
   content: string[];
 }

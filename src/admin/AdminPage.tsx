@@ -275,7 +275,7 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
     if (tab === 'plans')
       setEditing({ key: 'plans', isNew: true, item: { id: '', index: '', name: '', subtitle: '', price: '₹', period: 'per month', featured: false, features: [] } });
     if (tab === 'posts')
-      setEditing({ key: 'posts', isNew: true, item: { id: '', order: data.posts.length + 1, title: '', category: 'Strategy', readTime: '', date: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }), excerpt: '', content: [] } });
+      setEditing({ key: 'posts', isNew: true, item: { id: '', order: data.posts.length + 1, title: '', category: 'Strategy', readTime: '', date: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }), image: '', excerpt: '', content: [] } });
     if (tab === 'faqs') setEditing({ key: 'faqs', isNew: true, item: { id: '', question: '', answer: '' } });
   };
 
@@ -454,9 +454,12 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
                   ? data.posts.map((p, i) =>
                       matches(p.title, p.category) ? (
                         <div key={p.id} className="ad-row">
-                          <div>
-                            <h3>{p.title}</h3>
-                            <p>{p.category} · {p.readTime}</p>
+                          <div className="ad-row-media">
+                            {p.image && <img src={p.image} alt="" className="ad-row-thumb" loading="lazy" />}
+                            <div>
+                              <h3>{p.title}</h3>
+                              <p>{p.category} · {p.readTime}</p>
+                            </div>
                           </div>
                           {rowActions('posts', i, p, p.title)}
                         </div>
@@ -668,6 +671,17 @@ function Editor({ editing, data, onClose, onSave }: { editing: Editing; data: Co
 
           {editing.key === 'posts' && (
             <>
+              <label className="ad-drop">
+                {item.image ? <img src={item.image} alt="Cover preview" /> : <span><Upload size={20} /> Upload blog cover image</span>}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) compressImage(file).then((s) => set('image', s), (err: Error) => setError(err.message));
+                  }}
+                />
+              </label>
               <Field label="Title"><input autoFocus {...bind('title')} /></Field>
               <div className="ad-two">
                 <Field label="Category"><input {...bind('category')} /></Field>

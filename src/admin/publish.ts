@@ -51,7 +51,17 @@ export async function publish(token: string, draft: Draft): Promise<Content> {
     projects[i] = { ...projects[i], screenshot: `/${file}` };
   }
 
-  const data: Content = { ...draft.data, projects };
+  const posts = [...draft.data.posts];
+  for (let i = 0; i < posts.length; i++) {
+    const match = posts[i].image?.match(/^data:image\/(webp|jpeg|png);base64,(.+)$/);
+    if (!match) continue;
+    const file = `blog/${posts[i].id}-${Date.now()}.${match[1] === 'jpeg' ? 'jpg' : match[1]}`;
+    const blob = await post<{ sha: string }>(token, '/git/blobs', { content: match[2], encoding: 'base64' });
+    tree.push({ path: `public/${file}`, mode: '100644', type: 'blob', sha: blob.sha });
+    posts[i] = { ...posts[i], image: `/${file}` };
+  }
+
+  const data: Content = { ...draft.data, projects, posts };
   for (const key of changed) {
     tree.push({ path: FILES[key], mode: '100644', type: 'blob', content: `${JSON.stringify(data[key], null, 2)}\n` });
   }

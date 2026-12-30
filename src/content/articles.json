@@ -11,7 +11,8 @@
       "Modern users expect websites to load almost instantaneously—especially on mobile networks. When a landing page takes more than 2.5 seconds to render its main content, bounce rates spike dramatically.",
       "At Global Cloudshift, we optimize every build with route-level code splitting, compressed assets, and immutable CDN caching so your portfolio or e-commerce store feels native and effortless.",
       "Faster websites also rank higher on Google Search, giving your business compounding organic visibility without extra ad spend."
-    ]
+    ],
+    "image": "/screenshots/gcs-3d.webp"
   },
   {
     "id": "ecommerce-vs-informative-website",
@@ -25,7 +26,8 @@
       "If you sell physical or digital products with fixed pricing and variants, an E-commerce website with a smooth cart and WhatsApp or gateway checkout is the fastest path to revenue.",
       "On the other hand, service businesses, agencies, consultants, and clinics benefit most from a Business Informative website—designed to build trust, showcase case studies, and drive direct WhatsApp inquiries.",
       "Our monthly plans start at ₹1,500/month for portfolios, ₹2,000/month for business informative sites, and ₹2,500/month for e-commerce."
-    ]
+    ],
+    "image": "/screenshots/gcs-ecommerce.webp"
   },
   {
     "id": "whatsapp-commerce-india",
@@ -39,7 +41,8 @@
       "Traditional email contact forms often sit unanswered for days, causing warm leads to go cold. In India, customers prefer instant, personal communication on WhatsApp.",
       "By embedding pre-filled WhatsApp CTAs directly on every product or service card, visitors can inquire about a specific plan or website style in one tap.",
       "This simple shift consistently increases lead response rates and shortens the sales cycle."
-    ]
+    ],
+    "image": "/screenshots/being-you-always.jpg"
   },
   {
     "id": "mobile-first-design-2026",
@@ -53,7 +56,8 @@
       "Desktop-first websites often break or feel cramped on mobile screens. Tiny buttons, overflowing headers, and oversized hero images frustrate mobile visitors.",
       "A true mobile-first layout uses compact card heights, horizontally scrollable category pills, and generous 44px+ touch targets so every action feels natural with one thumb.",
       "Every Global Cloudshift website is tested across mobile and desktop viewports before launch."
-    ]
+    ],
+    "image": "/screenshots/gcs-portfolio.webp"
   },
   {
     "id": "seo-fundamentals-for-new-domains",
@@ -67,7 +71,8 @@
       "Launching a great-looking website is only half the job—search engines and social platforms need structured metadata to understand your brand.",
       "Always include a clean canonical URL, robots.txt, sitemap.xml, Organization JSON-LD schema, and a dedicated 1200x630 Open Graph image so links shared on WhatsApp and LinkedIn look sharp.",
       "Combining clean HTML semantics with fast Core Web Vitals sets a strong foundation for long-term search rankings."
-    ]
+    ],
+    "image": "/screenshots/afforda-technologies.jpg"
   },
   {
     "id": "swiss-modernist-web-aesthetics",
@@ -81,7 +86,8 @@
       "Visitors judge a business within seconds of landing on its homepage. Overused templates with competing colors and noisy animations erode trust.",
       "Swiss modernist design relies on clear visual hierarchy, generous whitespace, and purposeful accent colors—like Electric Cobalt and Vivid Emerald—to guide attention straight to your call to action.",
       "The result is a timeless, editorial digital presence that stands out in any industry."
-    ]
+    ],
+    "image": "/screenshots/monoform.jpg"
   },
   {
     "id": "monthly-managed-websites-explained",
@@ -95,7 +101,8 @@
       "Many businesses pay a hefty upfront fee for a website, only to find it outdated or broken a few months later with no one available to fix it.",
       "With a managed monthly plan, your hosting, SSL, performance tuning, and regular content updates are handled continuously for a predictable monthly fee.",
       "You can focus on running your business while your website stays fast, secure, and current."
-    ]
+    ],
+    "image": "/screenshots/gcs-business.webp"
   },
   {
     "id": "portfolio-websites-for-creators",
@@ -109,7 +116,8 @@
       "A cluttered portfolio overwhelms potential clients. Instead, organize your work into clear categories—such as E-commerce, Corporate, Architecture, and Lifestyle.",
       "Pair each project preview with a direct link to the live site and an instant inquiry button so interested clients can reach you while their intent is highest.",
       "Clean presentation signals attention to detail before you even speak on a call."
-    ]
+    ],
+    "image": "/screenshots/photography-studio.jpg"
   },
   {
     "id": "ssl-cdn-and-domain-setup",
@@ -123,7 +131,8 @@
       "Browsers flag any site without an active SSL certificate as \"Not Secure,\" immediately scaring away customers.",
       "Pairing a custom domain with a global CDN ensures your HTML, images, and scripts are served from the edge node closest to each visitor—cutting latency down to milliseconds.",
       "Every Global Cloudshift deployment ships with HTTPS and CDN caching configured out of the box."
-    ]
+    ],
+    "image": "/screenshots/corronite.jpg"
   },
   {
     "id": "scaling-d2c-ecommerce-storefronts",
@@ -137,7 +146,8 @@
       "New D2C brands do not need complex enterprise software on day one. Starting with a clean, mobile-first storefront lets you validate products and talk directly to early customers.",
       "Once order volume grows, upgrading to an Advanced E-commerce setup adds automated payment gateways, shipping tracking, and deeper analytics.",
       "Our tiered plans—₹2,500/month for Standard and ₹4,500/month for Advanced—let you scale at your own pace."
-    ]
+    ],
+    "image": "/screenshots/kalavruti-couture.jpg"
   },
   {
     "id": "core-web-vitals-2026",
@@ -151,7 +161,8 @@
       "Largest Contentful Paint (LCP) measures how fast your main hero content appears, while Interaction to Next Paint (INP) tracks responsiveness.",
       "Cumulative Layout Shift (CLS) ensures images and buttons never jump around while loading—achieved by setting explicit width and height attributes.",
       "Every Global Cloudshift site is engineered to score 95+ across Core Web Vitals."
-    ]
+    ],
+    "image": "/screenshots/lumen-academy.jpg"
   },
   {
     "id": "b2b-lead-generation-websites",
@@ -165,7 +176,8 @@
       "B2B buyers want clarity fast: what you do, who you serve, what it costs, and how to reach you.",
       "Pairing an authoritative About page with transparent monthly pricing builds immediate credibility.",
       "Direct WhatsApp CTAs let decision-makers start a conversation in seconds."
-    ]
+    ],
+    "image": "/screenshots/mehra-associates.jpg"
   },
   {
     "id": "custom-domain-branding-trust",
@@ -179,7 +191,8 @@
       "Social media algorithms change overnight, but your custom domain is an asset you own permanently.",
       "A branded domain like globalcloudshift.com looks professional on business cards, invoices, and WhatsApp link previews.",
       "It also unlocks Google Search indexing and structured rich results."
-    ]
+    ],
+    "image": "/screenshots/forme-jewelry.jpg"
   },
   {
     "id": "open-graph-whatsapp-previews",
@@ -193,7 +206,8 @@
       "When someone shares your website on WhatsApp, LinkedIn, or X, the platform reads your Open Graph meta tags.",
       "Using a dedicated 1200x630 brand card for og:image ensures your logo and tagline appear crisp and consistent every time.",
       "Pair it with Twitter Card tags for complete cross-platform coverage."
-    ]
+    ],
+    "image": "/screenshots/mehek-fragrances.jpg"
   },
   {
     "id": "architecture-interior-websites",
@@ -207,7 +221,8 @@
       "Architecture and interior studios rely on visual trust. Overcrowded layouts distract from your photography.",
       "Using disciplined grid spacing and smooth scroll-triggered reveals creates an editorial gallery feel.",
       "Clients can browse projects effortlessly and book a consultation in one tap."
-    ]
+    ],
+    "image": "/screenshots/atelier-interior.jpg"
   },
   {
     "id": "local-seo-for-service-businesses",
@@ -221,7 +236,8 @@
       "Local customers search on mobile with high intent. If your website is slow or missing structured data, competitors win the click.",
       "Adding Organization JSON-LD schema with your phone number and social profiles helps Google verify your business.",
       "Combine that with a clean sitemap.xml and robots.txt for reliable indexing."
-    ]
+    ],
+    "image": "/screenshots/ai-realty.jpg"
   },
   {
     "id": "choosing-right-ecommerce-tier",
@@ -235,7 +251,8 @@
       "Early-stage stores need a clean catalog, fast mobile browsing, and direct WhatsApp or simple checkout.",
       "Scaling brands benefit from automated payment gateways, order tracking, and advanced filtering.",
       "Our ₹2,500/month Standard and ₹4,500/month Advanced plans are built for both stages."
-    ]
+    ],
+    "image": "/screenshots/noctra-mattress.jpg"
   },
   {
     "id": "glassmorphism-and-micro-interactions",
@@ -249,7 +266,8 @@
       "Modern interfaces feel alive when buttons and cards respond smoothly to user input.",
       "By animating only GPU-composited properties like transform and opacity—and disabling heavy tilt on touch devices—your site stays silky smooth.",
       "The result is a premium feel on both desktop and mobile."
-    ]
+    ],
+    "image": "/screenshots/bmw-m4-showcase.jpg"
   },
   {
     "id": "website-security-and-headers",
@@ -263,7 +281,8 @@
       "Security is not just for banks. Every business website should enforce HTTPS and ship with X-Content-Type-Options: nosniff.",
       "Adding a clean Referrer-Policy protects user privacy while keeping analytics accurate.",
       "These headers are lightweight, zero-cost, and standard across our deployments."
-    ]
+    ],
+    "image": "/screenshots/marble-foundation.jpg"
   },
   {
     "id": "from-idea-to-live-website",
@@ -277,6 +296,7 @@
       "Building a website does not have to take months of meetings. Start by choosing Portfolio, Business Informative, or E-commerce.",
       "Share your logo, content, and domain preferences directly on WhatsApp (+91 98737 21207).",
       "We handle design, speed optimization, SEO setup, and hosting so you can launch fast."
-    ]
+    ],
+    "image": "/screenshots/anj-designs.jpg"
   }
 ]
