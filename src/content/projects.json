@@ -1,0 +1,38 @@
+[
+  {
+    "id": "gcs-portfolio",
+    "order": 1,
+    "name": "Alex Rivera Photography",
+    "category": "Photography Portfolio",
+    "screenshot": "/screenshots/gcs-portfolio.webp",
+    "url": "https://portfolio.globalcloudshift.com",
+    "featured": true
+  },
+  {
+    "id": "gcs-business",
+    "order": 2,
+    "name": "Apex Architecture",
+    "category": "Architecture & Interiors",
+    "screenshot": "/screenshots/gcs-business.webp",
+    "url": "https://business.globalcloudshift.com",
+    "featured": false
+  },
+  {
+    "id": "gcs-ecommerce",
+    "order": 3,
+    "name": "Oranzo Sneakers",
+    "category": "E-commerce Store",
+    "screenshot": "/screenshots/gcs-ecommerce.webp",
+    "url": "https://ecom.globalcloudshift.com",
+    "featured": false
+  },
+  {
+    "id": "gcs-3d",
+    "order": 4,
+    "name": "Halden One 3D",
+    "category": "3D Interactive Product",
+    "screenshot": "/screenshots/gcs-3d.webp",
+    "url": "https://3d.globalcloudshift.com",
+    "featured": true
+  }
+]

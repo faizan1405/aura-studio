@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpRight, Check, MessageCircle } from 'lucide-react';
-import { loadPricingPlans } from '../data/pricing';
+import { PLANS } from '../data/pricing';
 
 const WHATSAPP_NUMBER = '919873721207';
 
@@ -12,8 +12,6 @@ interface PricingPageProps {
 }
 
 export function PricingPage({ onNavigateHome }: PricingPageProps) {
-  const plans = loadPricingPlans();
-
   return (
     <div className="pricing-page">
       <header className="hero">
@@ -44,7 +42,7 @@ export function PricingPage({ onNavigateHome }: PricingPageProps) {
       <section className="pricing-section">
         <div className="editorial-container">
           <div className="pricing-grid">
-            {plans.map((plan) => (
+            {PLANS.map((plan) => (
               <article
                 key={plan.id}
                 className={`pricing-card${plan.featured ? ' is-featured' : ''}`}

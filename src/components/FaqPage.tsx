@@ -3,21 +3,8 @@ import { ChevronDown, MessageCircle } from 'lucide-react';
 import { FAQS } from '../data/faqs';
 
 export function FaqPage() {
-  const faqs = (() => {
-    try {
-      const saved = localStorage.getItem('gcs_faqs_v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // ignore
-    }
-    return FAQS;
-  })();
-
   const [openIds, setOpenIds] = useState<Set<string>>(() =>
-    new Set(faqs[0] ? [faqs[0].id] : [])
+    new Set(FAQS[0] ? [FAQS[0].id] : [])
   );
 
   const toggleId = (id: string) => {
@@ -29,7 +16,7 @@ export function FaqPage() {
     });
   };
 
-  const expandAll = () => setOpenIds(new Set(faqs.map((f: { id: string }) => f.id)));
+  const expandAll = () => setOpenIds(new Set(FAQS.map((f) => f.id)));
   const collapseAll = () => setOpenIds(new Set());
 
   return (
@@ -38,7 +25,7 @@ export function FaqPage() {
         <div className="editorial-container">
           <div className="hero-top-row">
             <span className="hero-eyebrow">FAQ</span>
-            <span className="hero-count">{faqs.length} Questions</span>
+            <span className="hero-count">{FAQS.length} Questions</span>
           </div>
           <h1 className="hero-title" style={{ maxWidth: '18ch' }}>
             Frequently Asked <em>Questions</em>
@@ -63,7 +50,7 @@ export function FaqPage() {
         </div>
 
         <div className="faq-list">
-          {faqs.map((item: { id: string; question: string; answer: string }, idx: number) => {
+          {FAQS.map((item, idx) => {
             const isOpen = openIds.has(item.id);
             return (
               <div key={item.id} className={`faq-item${isOpen ? ' is-open' : ''}`}>

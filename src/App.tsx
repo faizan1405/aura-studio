@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { PROJECTS, type ProjectItem } from './data/projects';
+import { trackPageView, trackWhatsAppLeads } from './lib/pixel';
 import { Hero } from './components/Hero';
 import { ProjectCard } from './components/ProjectCard';
 import { Footer } from './components/Footer';
@@ -26,10 +27,8 @@ const TermsPage = lazy(() =>
   import('./components/TermsPage').then((m) => ({ default: m.TermsPage }))
 );
 const AdminPage = lazy(() =>
-  import('./components/AdminPage').then((m) => ({ default: m.AdminPage }))
+  import('./admin/AdminPage').then((m) => ({ default: m.AdminPage }))
 );
-
-const STORAGE_KEY = 'aura_studio_projects_v1';
 
 const ECOMMERCE_IDS = new Set([
   'gcs-ecommerce',
@@ -113,6 +112,7 @@ const PAGE_META: Record<AppRoute, { title: string; description: string }> = {
     description: 'Terms governing Global Cloudshift website design, development, hosting and maintenance services.',
   },
   admin: { title: 'Admin — Global Cloudshift', description: 'Private admin console.' },
+  notfound: { title: 'Page not found — Global Cloudshift', description: 'This page does not exist.' },
 };
 
 function getRouteFromPath(rawPath: string): AppRoute {
@@ -123,7 +123,13 @@ function getRouteFromPath(rawPath: string): AppRoute {
   if (pathname === '/faq') return 'faq';
   if (pathname === '/terms') return 'terms';
   if (pathname === '/admin') return 'admin';
-  return 'home';
+  if (pathname.startsWith('/blog/')) return 'blog';
+  if (pathname === '' || pathname === '/index.html') return 'home';
+  return 'notfound';
+}
+
+function getSlugFromPath(pathname: string): string | null {
+  return pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1] ?? null;
 }
 
 gsap.registerPlugin(ScrollTrigger);
@@ -137,59 +143,47 @@ export function App() {
     getRouteFromPath(window.location.pathname)
   );
 
+  const [slug, setSlug] = useState(() => getSlugFromPath(window.location.pathname));
+
   useEffect(() => {
     const onPopState = () => {
       setRoute(getRouteFromPath(window.location.pathname));
+      setSlug(getSlugFromPath(window.location.pathname));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigateTo = (target: AppRoute) => {
-    const path = target === 'home' ? '/' : `/${target}`;
+  const goTo = (path: string) => {
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
-    setRoute(target);
+    setRoute(getRouteFromPath(path));
+    setSlug(getSlugFromPath(path));
     setCursorActive(false);
     lenisRef.current?.scrollTo(0, { immediate: true });
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
+  const navigateTo = (target: AppRoute) => goTo(target === 'home' ? '/' : `/${target}`);
+
   useEffect(() => {
     const { title, description } = PAGE_META[route];
-    const url = `${SITE_URL}${route === 'home' ? '/' : `/${route}`}`;
-    document.title = title;
+    const path = route === 'home' ? '/' : slug ? `/blog/${slug}` : `/${route}`;
+    const url = `${SITE_URL}${path}`;
+    if (!slug) document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
     document
       .querySelector('meta[name="robots"]')
-      ?.setAttribute('content', route === 'admin' ? 'noindex, nofollow' : 'index, follow');
-  }, [route]);
+      ?.setAttribute('content', route === 'admin' || route === 'notfound' ? 'noindex, nofollow' : 'index, follow');
+    if (route !== 'admin') trackPageView();
+  }, [route, slug]);
 
-  const [projects, setProjects] = useState<ProjectItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return PROJECTS;
-  });
+  useEffect(() => trackWhatsAppLeads(), []);
 
-  const handleUpdateProjects = (next: ProjectItem[]) => {
-    setProjects(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const projects = PROJECTS;
 
   const filteredProjects = projects.filter((p) => {
     if (categoryFilter === 'all') return true;
@@ -198,7 +192,8 @@ export function App() {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    // The admin console has its own scroll areas, so keep native scrolling there.
+    if (prefersReduced || route === 'admin') return;
 
     const lenis = new Lenis({
       duration: 1.3,
@@ -222,7 +217,7 @@ export function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [route === 'admin']);
 
   useGSAP(
     () => {
@@ -380,7 +375,7 @@ export function App() {
         <CustomCursor active={cursorActive} />
         <Navbar currentRoute={route} onNavigate={navigateTo} />
         <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
-          <BlogPage />
+          <BlogPage slug={slug} onOpenPost={(id) => goTo(id ? `/blog/${id}` : '/blog')} />
         </Suspense>
         <Footer onBackToTop={handleBackToTop} />
       </div>
@@ -417,12 +412,24 @@ export function App() {
     return (
       <div ref={mainRef}>
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
-          <AdminPage
-            projects={projects}
-            onUpdateProjects={handleUpdateProjects}
-            onNavigateHome={() => navigateTo('home')}
-          />
+          <AdminPage onNavigateHome={() => navigateTo('home')} />
         </Suspense>
+      </div>
+    );
+  }
+
+  if (route === 'notfound') {
+    return (
+      <div ref={mainRef}>
+        <Navbar currentRoute={route} onNavigate={navigateTo} />
+        <div className="info-page editorial-container" style={{ padding: '5rem 1.5rem', textAlign: 'center' }}>
+          <h1 className="hero-title">Page not found</h1>
+          <p className="info-text" style={{ marginBottom: '2rem' }}>This link may be old or mistyped.</p>
+          <button type="button" className="category-pill is-active" onClick={() => navigateTo('home')}>
+            Back to Home
+          </button>
+        </div>
+        <Footer onBackToTop={handleBackToTop} />
       </div>
     );
   }

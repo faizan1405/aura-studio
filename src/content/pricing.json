@@ -1,0 +1,59 @@
+[
+  {
+    "id": "portfolio",
+    "index": "01",
+    "name": "Portfolio Website",
+    "subtitle": "Personal brand, creators & studios",
+    "price": "₹1,500",
+    "period": "per month",
+    "features": [
+      "Custom editorial layout & typography",
+      "Project showcase & case study sections",
+      "Mobile-responsive & fast loading",
+      "WhatsApp & contact integration"
+    ]
+  },
+  {
+    "id": "business-informative",
+    "index": "02",
+    "name": "Business Informative Website",
+    "subtitle": "Companies, agencies & local businesses",
+    "price": "₹2,000",
+    "period": "per month",
+    "features": [
+      "Multi-section business & service pages",
+      "Lead capture & WhatsApp inquiry flow",
+      "SEO-ready structure & fast hosting",
+      "Monthly updates & maintenance"
+    ]
+  },
+  {
+    "id": "ecommerce-basic",
+    "index": "03",
+    "name": "E-commerce Basic / Standard",
+    "subtitle": "Growing online stores & D2C brands",
+    "price": "₹2,500",
+    "period": "per month",
+    "featured": true,
+    "features": [
+      "Product catalog & category filtering",
+      "Cart, checkout & WhatsApp order flow",
+      "Mobile-first storefront design",
+      "Inventory & basic store management"
+    ]
+  },
+  {
+    "id": "ecommerce-advanced",
+    "index": "04",
+    "name": "E-commerce Advanced Website",
+    "subtitle": "High-volume brands & custom commerce",
+    "price": "₹4,500",
+    "period": "per month",
+    "features": [
+      "Full custom storefront & animations",
+      "Payment gateway, shipping & order tracking",
+      "Advanced filtering, search & analytics",
+      "Priority support & ongoing optimization"
+    ]
+  }
+]

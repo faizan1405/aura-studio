@@ -1,21 +1,19 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { ArrowLeft, ArrowUpRight, BookOpen, Clock, MessageCircle } from 'lucide-react';
-import { ARTICLES, type ArticleItem } from '../data/articles';
+import { ARTICLES } from '../data/articles';
 
-export function BlogPage() {
-  const [selectedPost, setSelectedPost] = useState<ArticleItem | null>(null);
-  const posts: ArticleItem[] = (() => {
-    try {
-      const saved = localStorage.getItem('gcs_blog_posts_v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // ignore
-    }
-    return ARTICLES;
-  })();
+interface BlogPageProps {
+  slug: string | null;
+  onOpenPost: (slug: string | null) => void;
+}
+
+export function BlogPage({ slug, onOpenPost }: BlogPageProps) {
+  const posts = ARTICLES;
+  const selectedPost = posts.find((p) => p.id === slug) ?? null;
+
+  useEffect(() => {
+    if (selectedPost) document.title = `${selectedPost.title} | Global Cloudshift`;
+  }, [selectedPost]);
 
   if (selectedPost) {
     return (
@@ -24,10 +22,7 @@ export function BlogPage() {
           <div className="editorial-container" style={{ maxWidth: '820px' }}>
             <button
               type="button"
-              onClick={() => {
-                setSelectedPost(null);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onClick={() => onOpenPost(null)}
               className="pricing-back-link"
               style={{ marginBottom: '2rem' }}
             >
@@ -111,10 +106,7 @@ export function BlogPage() {
 
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedPost(article);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                onClick={() => onOpenPost(article.id)}
                 className="article-read-btn"
               >
                 <BookOpen size={14} />

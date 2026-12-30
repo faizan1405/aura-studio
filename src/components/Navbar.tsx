@@ -1,6 +1,6 @@
 import { MessageCircle } from 'lucide-react';
 
-export type AppRoute = 'home' | 'about' | 'pricing' | 'blog' | 'faq' | 'terms' | 'admin';
+export type AppRoute = 'home' | 'about' | 'pricing' | 'blog' | 'faq' | 'terms' | 'admin' | 'notfound';
 
 interface NavbarProps {
   currentRoute: AppRoute;
@@ -37,14 +37,20 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
 
         <div className="site-nav-links">
           {navItems.map((item) => (
-            <button
+            <a
               key={item.route}
-              type="button"
-              onClick={() => onNavigate(item.route)}
+              href={item.route === 'home' ? '/' : `/${item.route}`}
+              aria-current={currentRoute === item.route ? 'page' : undefined}
+              onClick={(e) => {
+                // Let ctrl/cmd-click open a new tab like any normal link.
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                onNavigate(item.route);
+              }}
               className={`site-nav-link${currentRoute === item.route ? ' is-active' : ''}`}
             >
               {item.label}
-            </button>
+            </a>
           ))}
         </div>
 
