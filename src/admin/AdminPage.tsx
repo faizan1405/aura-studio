@@ -139,9 +139,9 @@ export function AdminPage({ onNavigateHome }: { onNavigateHome: () => void }) {
 
   if (!unlocked) {
     return (
-      <div className="ad-login">
+      <div className="gcp-login">
         <form
-          className="ad-login-card"
+          className="gcp-login-card"
           onSubmit={(e) => {
             e.preventDefault();
             if (password !== ADMIN_PASS) return setAuthError('Incorrect password.');
@@ -152,15 +152,15 @@ export function AdminPage({ onNavigateHome }: { onNavigateHome: () => void }) {
           <img src="/logo.jpg" alt="Global Cloudshift" width={173} height={32} className="site-logo-img" />
           <span className="hero-eyebrow">ADMIN CONSOLE</span>
           <h1>Welcome back</h1>
-          <label className="ad-field">
+          <label className="gcp-field">
             <span>Password</span>
             <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </label>
-          {authError && <p className="ad-error">{authError}</p>}
-          <button type="submit" className="ad-btn ad-btn-primary ad-btn-block">
+          {authError && <p className="gcp-error">{authError}</p>}
+          <button type="submit" className="gcp-btn gcp-btn-primary gcp-btn-block">
             <Lock size={15} /> Unlock Dashboard
           </button>
-          <button type="button" className="ad-btn ad-btn-ghost ad-btn-block" onClick={onNavigateHome}>
+          <button type="button" className="gcp-btn gcp-btn-ghost gcp-btn-block" onClick={onNavigateHome}>
             Back to website
           </button>
         </form>
@@ -280,29 +280,29 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
   };
 
   const rowActions = (key: ListKey, index: number, item: { id: string }, label: string) => (
-    <div className="ad-actions">
-      <button type="button" className="ad-icon" disabled={Boolean(q) || index === 0} onClick={() => move(key, index, -1)} aria-label={`Move ${label} up`}>
+    <div className="gcp-actions">
+      <button type="button" className="gcp-icon" disabled={Boolean(q) || index === 0} onClick={() => move(key, index, -1)} aria-label={`Move ${label} up`}>
         <ArrowUp size={15} />
       </button>
-      <button type="button" className="ad-icon" disabled={Boolean(q) || index === data[key].length - 1} onClick={() => move(key, index, 1)} aria-label={`Move ${label} down`}>
+      <button type="button" className="gcp-icon" disabled={Boolean(q) || index === data[key].length - 1} onClick={() => move(key, index, 1)} aria-label={`Move ${label} down`}>
         <ArrowDown size={15} />
       </button>
-      <button type="button" className="ad-icon" onClick={() => setEditing({ key, item, isNew: false } as Editing)} aria-label={`Edit ${label}`}>
+      <button type="button" className="gcp-icon" onClick={() => setEditing({ key, item, isNew: false } as Editing)} aria-label={`Edit ${label}`}>
         <Pencil size={15} />
       </button>
-      <button type="button" className="ad-icon is-danger" onClick={() => remove(key, item.id, label)} aria-label={`Delete ${label}`}>
+      <button type="button" className="gcp-icon is-danger" onClick={() => remove(key, item.id, label)} aria-label={`Delete ${label}`}>
         <Trash2 size={15} />
       </button>
     </div>
   );
 
   const toolbar = (addLabel: string) => (
-    <div className="ad-toolbar">
-      <label className="ad-search">
+    <div className="gcp-toolbar">
+      <label className="gcp-search">
         <Search size={15} />
         <input type="search" placeholder="Search" aria-label="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
-      <button type="button" className="ad-btn ad-btn-dark" onClick={startNew}>
+      <button type="button" className="gcp-btn gcp-btn-dark" onClick={startNew}>
         <Plus size={16} /> {addLabel}
       </button>
     </div>
@@ -316,29 +316,29 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
   const current = TABS.find((t) => t.id === tab)!;
 
   return (
-    <div className="ad-app">
-      <header className="ad-top">
-        <div className="ad-top-inner">
+    <div className="gcp-app">
+      <header className="gcp-top">
+        <div className="gcp-top-inner">
           <img src="/logo.jpg" alt="Global Cloudshift" width={151} height={28} className="site-logo-img" />
-          <span className={`ad-status${changes ? ' is-pending' : ''}`} role="status">
+          <span className={`gcp-status${changes ? ' is-pending' : ''}`} role="status">
             {changes ? `${changes} unpublished` : deploying ? 'Deploying…' : 'All live'}
           </span>
-          <div className="ad-top-actions">
-            <button type="button" className="ad-icon" onClick={onNavigateHome} aria-label="View website">
+          <div className="gcp-top-actions">
+            <button type="button" className="gcp-icon" onClick={onNavigateHome} aria-label="View website">
               <ExternalLink size={16} />
             </button>
-            <button type="button" className="ad-icon" onClick={onSignOut} aria-label="Sign out">
+            <button type="button" className="gcp-icon" onClick={onSignOut} aria-label="Sign out">
               <Lock size={16} />
             </button>
-            <button type="button" className="ad-btn ad-btn-primary" disabled={publishing} onClick={handlePublish}>
+            <button type="button" className="gcp-btn gcp-btn-primary" disabled={publishing} onClick={handlePublish}>
               <Rocket size={15} /> {publishing ? 'Publishing…' : 'Publish'}
             </button>
           </div>
         </div>
       </header>
 
-      <div className="ad-body">
-        <nav className="ad-nav" aria-label="Admin sections">
+      <div className="gcp-body">
+        <nav className="gcp-nav" aria-label="Admin sections">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -357,26 +357,26 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
           ))}
         </nav>
 
-        <main className="ad-main">
+        <main className="gcp-main">
           {legacy && (
-            <div className="ad-banner">
+            <div className="gcp-banner">
               <p>
                 This browser has edits from the old admin panel that visitors never saw: <b>{Object.keys(legacy).join(', ')}</b>.
               </p>
-              <button type="button" className="ad-btn ad-btn-dark" onClick={() => { update(legacy); markLegacyHandled(); setLegacy(null); }}>
+              <button type="button" className="gcp-btn gcp-btn-dark" onClick={() => { update(legacy); markLegacyHandled(); setLegacy(null); }}>
                 Add to draft
               </button>
-              <button type="button" className="ad-btn ad-btn-ghost" onClick={() => { markLegacyHandled(); setLegacy(null); }}>
+              <button type="button" className="gcp-btn gcp-btn-ghost" onClick={() => { markLegacyHandled(); setLegacy(null); }}>
                 Ignore
               </button>
             </div>
           )}
 
-          <h1 className="ad-title">{current.label}</h1>
+          <h1 className="gcp-title">{current.label}</h1>
 
           {tab === 'overview' && (
             <>
-              <div className="ad-stats">
+              <div className="gcp-stats">
                 {(['projects', 'plans', 'posts', 'faqs'] as const).map((key) => (
                   <button key={key} type="button" onClick={() => setTab(key)}>
                     <strong>{data[key].length}</strong>
@@ -384,10 +384,10 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
                   </button>
                 ))}
               </div>
-              <section className="ad-card">
+              <section className="gcp-card">
                 <h2>Ready for ads?</h2>
                 {checks.map((c) => (
-                  <button key={c.text} type="button" className={`ad-check${c.ok ? ' is-ok' : ''}`} onClick={() => setTab(c.tab)}>
+                  <button key={c.text} type="button" className={`gcp-check${c.ok ? ' is-ok' : ''}`} onClick={() => setTab(c.tab)}>
                     <i>{c.ok ? '✓' : '!'}</i>
                     <span>
                       <b>{c.text}</b>
@@ -396,7 +396,7 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
                   </button>
                 ))}
               </section>
-              <p className="ad-hint">
+              <p className="gcp-hint">
                 Edits are saved as a draft in this browser. <b>Publish</b> puts them on globalcloudshift.com for every visitor.
               </p>
             </>
@@ -405,10 +405,10 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
           {tab === 'projects' && (
             <>
               {toolbar('Add project')}
-              <div className="ad-grid">
+              <div className="gcp-grid">
                 {data.projects.map((p, i) =>
                   matches(p.name, p.category) ? (
-                    <article key={p.id} className="ad-project">
+                    <article key={p.id} className="gcp-project">
                       <img src={p.screenshot} alt="" loading="lazy" />
                       <div>
                         <h3>
@@ -427,11 +427,11 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
           {tab === 'plans' && (
             <>
               {toolbar('Add plan')}
-              <div className="ad-grid">
+              <div className="gcp-grid">
                 {data.plans.map((p, i) =>
                   matches(p.name, p.subtitle) ? (
-                    <article key={p.id} className={`ad-card ad-plan${p.featured ? ' is-popular' : ''}`}>
-                      {p.featured && <span className="ad-badge">POPULAR</span>}
+                    <article key={p.id} className={`gcp-card gcp-plan${p.featured ? ' is-popular' : ''}`}>
+                      {p.featured && <span className="gcp-badge">POPULAR</span>}
                       <h3>{p.name}</h3>
                       <p>{p.subtitle}</p>
                       <strong>
@@ -449,13 +449,13 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
           {(tab === 'posts' || tab === 'faqs') && (
             <>
               {toolbar(tab === 'posts' ? 'New post' : 'Add FAQ')}
-              <div className="ad-list">
+              <div className="gcp-list">
                 {tab === 'posts'
                   ? data.posts.map((p, i) =>
                       matches(p.title, p.category) ? (
-                        <div key={p.id} className="ad-row">
-                          <div className="ad-row-media">
-                            {p.image && <img src={p.image} alt="" className="ad-row-thumb" loading="lazy" />}
+                        <div key={p.id} className="gcp-row">
+                          <div className="gcp-row-media">
+                            {p.image && <img src={p.image} alt="" className="gcp-row-thumb" loading="lazy" />}
                             <div>
                               <h3>{p.title}</h3>
                               <p>{p.category} · {p.readTime}</p>
@@ -467,7 +467,7 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
                     )
                   : data.faqs.map((f, i) =>
                       matches(f.question, f.answer) ? (
-                        <div key={f.id} className="ad-row">
+                        <div key={f.id} className="gcp-row">
                           <div>
                             <h3>{f.question}</h3>
                             <p>{f.answer}</p>
@@ -509,7 +509,7 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
 
       {question && <Confirm question={question} onClose={() => setQuestion(null)} />}
       {editing && <Editor editing={editing} data={data} onClose={() => setEditing(null)} onSave={saveItem} />}
-      {toast && <div className={`ad-toast${toast.bad ? ' is-bad' : ''}`} role="alert">{toast.text}</div>}
+      {toast && <div className={`gcp-toast${toast.bad ? ' is-bad' : ''}`} role="alert">{toast.text}</div>}
     </div>
   );
 }
@@ -523,14 +523,14 @@ interface Question {
 /* An in-page dialog: browsers can silently block window.confirm, which makes buttons look dead. */
 function Confirm({ question, onClose }: { question: Question; onClose: () => void }) {
   return (
-    <div className="ad-overlay ad-confirm" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <div className="ad-card" role="alertdialog" aria-modal="true" aria-label={question.text}>
+    <div className="gcp-overlay gcp-confirm" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+      <div className="gcp-card" role="alertdialog" aria-modal="true" aria-label={question.text}>
         <p>{question.text}</p>
-        <div className="ad-row-buttons">
-          <button type="button" className="ad-btn ad-btn-ghost" autoFocus onClick={onClose}>Cancel</button>
+        <div className="gcp-row-buttons">
+          <button type="button" className="gcp-btn gcp-btn-ghost" autoFocus onClick={onClose}>Cancel</button>
           <button
             type="button"
-            className="ad-btn ad-btn-danger"
+            className="gcp-btn gcp-btn-danger"
             onClick={() => {
               onClose();
               question.run();
@@ -546,7 +546,7 @@ function Confirm({ question, onClose }: { question: Question; onClose: () => voi
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <label className="ad-field">
+    <label className="gcp-field">
       <span>{label}</span>
       {children}
       {hint && <small>{hint}</small>}
@@ -616,19 +616,19 @@ function Editor({ editing, data, onClose, onSave }: { editing: Editing; data: Co
   const noun = { projects: 'project', plans: 'plan', posts: 'post', faqs: 'FAQ' }[editing.key];
 
   return (
-    <div className="ad-overlay" onKeyDown={(e) => e.key === 'Escape' && close()}>
-      <form className="ad-drawer" onSubmit={submit} noValidate role="dialog" aria-modal="true" aria-label={`${editing.isNew ? 'Add' : 'Edit'} ${noun}`}>
-        <div className="ad-drawer-head">
+    <div className="gcp-overlay" onKeyDown={(e) => e.key === 'Escape' && close()}>
+      <form className="gcp-drawer" onSubmit={submit} noValidate role="dialog" aria-modal="true" aria-label={`${editing.isNew ? 'Add' : 'Edit'} ${noun}`}>
+        <div className="gcp-drawer-head">
           <h2>{editing.isNew ? 'Add' : 'Edit'} {noun}</h2>
-          <button type="button" className="ad-icon" onClick={close} aria-label="Close">
+          <button type="button" className="gcp-icon" onClick={close} aria-label="Close">
             <X size={16} />
           </button>
         </div>
 
-        <div className="ad-drawer-body">
+        <div className="gcp-drawer-body">
           {editing.key === 'projects' && (
             <>
-              <label className="ad-drop">
+              <label className="gcp-drop">
                 {item.screenshot ? <img src={item.screenshot} alt="Screenshot preview" /> : <span><Upload size={20} /> Upload screenshot</span>}
                 <input
                   type="file"
@@ -641,13 +641,13 @@ function Editor({ editing, data, onClose, onSave }: { editing: Editing; data: Co
               </label>
               <Field label="Project name"><input autoFocus {...bind('name')} /></Field>
               <Field label="Category" hint="Words like E-commerce, Architecture or Luxury decide the home page filter.">
-                <input list="ad-categories" {...bind('category')} />
+                <input list="gcp-categories" {...bind('category')} />
               </Field>
-              <datalist id="ad-categories">
+              <datalist id="gcp-categories">
                 {['E-commerce Store', 'Business Website', 'Architecture & Interiors', 'Luxury & Lifestyle', 'Portfolio'].map((c) => <option key={c} value={c} />)}
               </datalist>
               <Field label="Website link"><input inputMode="url" {...bind('url')} /></Field>
-              <label className="ad-toggle">
+              <label className="gcp-toggle">
                 <input type="checkbox" checked={Boolean(item.featured)} onChange={(e) => set('featured', e.target.checked)} /> Highlight this project
               </label>
             </>
@@ -657,21 +657,21 @@ function Editor({ editing, data, onClose, onSave }: { editing: Editing; data: Co
             <>
               <Field label="Plan name"><input autoFocus {...bind('name')} /></Field>
               <Field label="Who is it for?"><input {...bind('subtitle')} /></Field>
-              <div className="ad-two">
+              <div className="gcp-two">
                 <Field label="Price"><input {...bind('price')} /></Field>
                 <Field label="Period"><input {...bind('period')} /></Field>
               </div>
               <Field label="Features (one per line)"><textarea rows={7} {...bind('list')} /></Field>
-              <label className="ad-toggle">
+              <label className="gcp-toggle">
                 <input type="checkbox" checked={Boolean(item.featured)} onChange={(e) => set('featured', e.target.checked)} /> Mark as Popular
               </label>
-              <p className="ad-hint">The WhatsApp message uses this name and price. Also check the FAQ and About text if you change prices.</p>
+              <p className="gcp-hint">The WhatsApp message uses this name and price. Also check the FAQ and About text if you change prices.</p>
             </>
           )}
 
           {editing.key === 'posts' && (
             <>
-              <label className="ad-drop">
+              <label className="gcp-drop">
                 {item.image ? <img src={item.image} alt="Cover preview" /> : <span><Upload size={20} /> Upload blog cover image</span>}
                 <input
                   type="file"
@@ -683,7 +683,7 @@ function Editor({ editing, data, onClose, onSave }: { editing: Editing; data: Co
                 />
               </label>
               <Field label="Title"><input autoFocus {...bind('title')} /></Field>
-              <div className="ad-two">
+              <div className="gcp-two">
                 <Field label="Category"><input {...bind('category')} /></Field>
                 <Field label="Date"><input {...bind('date')} /></Field>
               </div>
@@ -700,10 +700,10 @@ function Editor({ editing, data, onClose, onSave }: { editing: Editing; data: Co
           )}
         </div>
 
-        <div className="ad-drawer-foot">
-          {error && <p className="ad-error" role="alert">{error}</p>}
-          <button type="button" className="ad-btn ad-btn-ghost" onClick={close}>Cancel</button>
-          <button type="submit" className="ad-btn ad-btn-primary">Save to draft</button>
+        <div className="gcp-drawer-foot">
+          {error && <p className="gcp-error" role="alert">{error}</p>}
+          <button type="button" className="gcp-btn gcp-btn-ghost" onClick={close}>Cancel</button>
+          <button type="submit" className="gcp-btn gcp-btn-primary">Save to draft</button>
         </div>
       </form>
       {leaving && <Confirm question={{ text: 'Close without saving?', yes: 'Close', run: onClose }} onClose={() => setLeaving(false)} />}
@@ -736,13 +736,13 @@ function SettingsPanel({ data, token, changes, notify, onToken, onImport, onDisc
   };
 
   return (
-    <div className="ad-stack">
-      <section className="ad-card">
+    <div className="gcp-stack">
+      <section className="gcp-card">
         <h2>Publishing (GitHub)</h2>
         {token ? (
           <>
             <p>Connected. Publish commits to <b>{REPO}</b>.</p>
-            <button type="button" className="ad-btn ad-btn-ghost" onClick={() => onToken('', false)}>Disconnect</button>
+            <button type="button" className="gcp-btn gcp-btn-ghost" onClick={() => onToken('', false)}>Disconnect</button>
           </>
         ) : (
           <form
@@ -759,19 +759,19 @@ function SettingsPanel({ data, token, changes, notify, onToken, onImport, onDisc
               <li>Copy the token and paste it here</li>
             </ol>
             <Field label="GitHub token"><input type="password" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} required /></Field>
-            <label className="ad-toggle">
+            <label className="gcp-toggle">
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember on this device (only your own computer)
             </label>
-            <button type="submit" className="ad-btn ad-btn-dark">Connect</button>
+            <button type="submit" className="gcp-btn gcp-btn-dark">Connect</button>
           </form>
         )}
       </section>
 
-      <section className="ad-card">
+      <section className="gcp-card">
         <h2>Backup</h2>
-        <div className="ad-row-buttons">
-          <button type="button" className="ad-btn ad-btn-dark" onClick={exportBackup}><Download size={15} /> Export</button>
-          <label className="ad-btn ad-btn-ghost">
+        <div className="gcp-row-buttons">
+          <button type="button" className="gcp-btn gcp-btn-dark" onClick={exportBackup}><Download size={15} /> Export</button>
+          <label className="gcp-btn gcp-btn-ghost">
             <Upload size={15} /> Import
             <input
               type="file"
@@ -793,7 +793,7 @@ function SettingsPanel({ data, token, changes, notify, onToken, onImport, onDisc
               }}
             />
           </label>
-          <button type="button" className="ad-btn ad-btn-ghost" disabled={!changes} onClick={onDiscard}>Discard draft</button>
+          <button type="button" className="gcp-btn gcp-btn-ghost" disabled={!changes} onClick={onDiscard}>Discard draft</button>
         </div>
       </section>
     </div>
