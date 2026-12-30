@@ -60,6 +60,31 @@ export function loadDraft(): Draft {
               draft.data = { ...draft.data, [key]: LIVE[key] };
             }
           }
+          // Sync live blog cover images for posts whose image was not custom-edited in this draft.
+          const livePostsById = new Map(LIVE.posts.map((p) => [p.id, p]));
+          const basePostsById = new Map(draft.base.posts.map((p) => [p.id, p]));
+          draft.data = {
+            ...draft.data,
+            posts: draft.data.posts.map((post) => {
+              const livePost = livePostsById.get(post.id);
+              const basePost = basePostsById.get(post.id);
+              const untouchedImage =
+                !post.image ||
+                post.image.startsWith('/screenshots/') ||
+                (basePost && post.image === basePost.image);
+              if (livePost?.image && untouchedImage && !post.image?.startsWith('data:image/')) {
+                return { ...post, image: livePost.image };
+              }
+              return post;
+            }),
+          };
+          draft.base = {
+            ...draft.base,
+            posts: draft.base.posts.map((post) => {
+              const livePost = livePostsById.get(post.id);
+              return livePost?.image ? { ...post, image: livePost.image } : post;
+            }),
+          };
         }
         return draft;
       }
