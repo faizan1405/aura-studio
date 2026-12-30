@@ -1812,3 +1812,21 @@ a.project-media-mask {
   color: var(--ink-primary);
   background: transparent;
 }
+
+/* Mobile: show every nav link on its own row instead of hiding them off-screen */
+@media (max-width: 768px) {
+  .site-nav-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    row-gap: 0.4rem;
+  }
+
+  .site-nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.1rem;
+  }
+}

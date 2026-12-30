@@ -37,7 +37,7 @@ type AdminTab = 'overview' | 'projects' | 'pricing' | 'blog' | 'faqs' | 'backup'
 
 interface AdminPageProps {
   projects: ProjectItem[];
-  onUpdateProjects: (next: ProjectItem[]) => void;
+  onUpdateProjects: (next: ProjectItem[]) => boolean;
   onNavigateHome: () => void;
 }
 
@@ -226,9 +226,9 @@ export function AdminPage({
             }
           : p
       );
-      onUpdateProjects(updated);
+      const saved = onUpdateProjects(updated);
       resetProjectForm();
-      showToast('Project updated!');
+      showToast(saved ? 'Project updated!' : 'Storage full: change will be lost on refresh.');
       return;
     }
 
@@ -242,9 +242,9 @@ export function AdminPage({
       screenshot: screenshotData || '/og-image.jpg',
       featured,
     };
-    onUpdateProjects([...sorted, nextProject]);
+    const saved = onUpdateProjects([...sorted, nextProject]);
     resetProjectForm();
-    showToast('Project added!');
+    showToast(saved ? 'Project added!' : 'Storage full: project will be lost on refresh.');
   };
 
   const startEditProject = (p: ProjectItem) => {
@@ -369,7 +369,7 @@ export function AdminPage({
       title: blogTitle.trim(),
       category: blogCat.trim() || 'Strategy',
       readTime: '4 min read',
-      date: 'Dec 2026',
+      date: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
       excerpt: blogExcerpt.trim(),
       content: paragraphs,
     };
@@ -702,10 +702,10 @@ export function AdminPage({
                     <button type="button" onClick={() => startEditProject(project)} className="admin-icon-btn" title="Edit">
                       <Pencil size={14} />
                     </button>
-                    <button type="button" onClick={() => handleMoveProject(index, -1)} disabled={index === 0} className="admin-icon-btn" title="Move Up">
+                    <button type="button" onClick={() => handleMoveProject(index, -1)} disabled={Boolean(q) || index === 0} className="admin-icon-btn" title="Move Up">
                       <ArrowUp size={15} />
                     </button>
-                    <button type="button" onClick={() => handleMoveProject(index, 1)} disabled={index === filteredProjects.length - 1} className="admin-icon-btn" title="Move Down">
+                    <button type="button" onClick={() => handleMoveProject(index, 1)} disabled={Boolean(q) || index === filteredProjects.length - 1} className="admin-icon-btn" title="Move Down">
                       <ArrowDown size={15} />
                     </button>
                     <button type="button" onClick={() => handleDeleteProject(project.id)} className="admin-icon-btn is-danger" title="Delete">

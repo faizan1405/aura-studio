@@ -74,14 +74,49 @@ const LIFESTYLE_IDS = new Set([
 
 type CategoryFilter = 'all' | 'ecommerce' | 'business' | 'architecture' | 'lifestyle';
 
-function getProjectCategoryGroup(id: string): Exclude<CategoryFilter, 'all'> {
+function getProjectCategoryGroup({ id, category }: ProjectItem): Exclude<CategoryFilter, 'all'> {
   if (ECOMMERCE_IDS.has(id)) return 'ecommerce';
   if (ARCHITECTURE_IDS.has(id)) return 'architecture';
   if (LIFESTYLE_IDS.has(id)) return 'lifestyle';
+  // Projects added from the admin panel have new ids, so fall back to the category text.
+  if (/commerce|store|shop/i.test(category)) return 'ecommerce';
+  if (/architect|interior/i.test(category)) return 'architecture';
+  if (/luxury|lifestyle|travel|wedding|fashion|jewel/i.test(category)) return 'lifestyle';
   return 'business';
 }
 
-function getRouteFromPath(pathname: string): AppRoute {
+const SITE_URL = 'https://globalcloudshift.com';
+
+const PAGE_META: Record<AppRoute, { title: string; description: string }> = {
+  home: {
+    title: 'Global Cloudshift — Curated Websites, E-commerce & Pricing',
+    description: 'Global Cloudshift designs high-converting portfolio, business informative, and e-commerce websites starting at ₹1,500/month. Inquire directly on WhatsApp.',
+  },
+  about: {
+    title: 'About Us — Global Cloudshift, Connaught Place, New Delhi',
+    description: 'Meet Global Cloudshift, a website design and development studio in Connaught Place, New Delhi.',
+  },
+  pricing: {
+    title: 'Website Pricing Plans from ₹1,500/month — Global Cloudshift',
+    description: 'Monthly website plans for portfolio, business and e-commerce sites, with hosting and maintenance. Inquire on WhatsApp.',
+  },
+  blog: {
+    title: 'Blog — Website, SEO & E-commerce Guides | Global Cloudshift',
+    description: 'Practical guides on website speed, SEO, e-commerce and high-converting digital design.',
+  },
+  faq: {
+    title: 'FAQ — Plans, Timelines & Support | Global Cloudshift',
+    description: 'Answers about monthly website plans, timelines, custom domains and support.',
+  },
+  terms: {
+    title: 'Terms & Conditions — Global Cloudshift',
+    description: 'Terms governing Global Cloudshift website design, development, hosting and maintenance services.',
+  },
+  admin: { title: 'Admin — Global Cloudshift', description: 'Private admin console.' },
+};
+
+function getRouteFromPath(rawPath: string): AppRoute {
+  const pathname = rawPath.replace(/\/+$/, '').toLowerCase();
   if (pathname === '/pricing') return 'pricing';
   if (pathname === '/about') return 'about';
   if (pathname === '/blog') return 'blog';
@@ -116,8 +151,22 @@ export function App() {
       window.history.pushState({}, '', path);
     }
     setRoute(target);
+    setCursorActive(false);
+    lenisRef.current?.scrollTo(0, { immediate: true });
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
+
+  useEffect(() => {
+    const { title, description } = PAGE_META[route];
+    const url = `${SITE_URL}${route === 'home' ? '/' : `/${route}`}`;
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
+    document
+      .querySelector('meta[name="robots"]')
+      ?.setAttribute('content', route === 'admin' ? 'noindex, nofollow' : 'index, follow');
+  }, [route]);
 
   const [projects, setProjects] = useState<ProjectItem[]>(() => {
     try {
@@ -136,14 +185,15 @@ export function App() {
     setProjects(next);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return true;
     } catch {
-      // ignore storage errors
+      return false;
     }
   };
 
   const filteredProjects = projects.filter((p) => {
     if (categoryFilter === 'all') return true;
-    return getProjectCategoryGroup(p.id) === categoryFilter;
+    return getProjectCategoryGroup(p) === categoryFilter;
   });
 
   useEffect(() => {
@@ -181,7 +231,8 @@ export function App() {
 
       const cards = gsap.utils.toArray<HTMLElement>('.project-card');
 
-      gsap.from('.hero-title, .hero-subtitle, .category-bar', {
+      const intro = gsap.utils.toArray<HTMLElement>('.hero-title, .hero-subtitle, .category-bar');
+      if (intro.length) gsap.from(intro, {
         y: 30,
         rotationX: 16,
         transformPerspective: 800,
@@ -376,10 +427,10 @@ export function App() {
     );
   }
 
-  const ecommerceCount = projects.filter((p) => getProjectCategoryGroup(p.id) === 'ecommerce').length;
-  const businessCount = projects.filter((p) => getProjectCategoryGroup(p.id) === 'business').length;
-  const architectureCount = projects.filter((p) => getProjectCategoryGroup(p.id) === 'architecture').length;
-  const lifestyleCount = projects.filter((p) => getProjectCategoryGroup(p.id) === 'lifestyle').length;
+  const ecommerceCount = projects.filter((p) => getProjectCategoryGroup(p) === 'ecommerce').length;
+  const businessCount = projects.filter((p) => getProjectCategoryGroup(p) === 'business').length;
+  const architectureCount = projects.filter((p) => getProjectCategoryGroup(p) === 'architecture').length;
+  const lifestyleCount = projects.filter((p) => getProjectCategoryGroup(p) === 'lifestyle').length;
 
   return (
     <div ref={mainRef}>
@@ -431,6 +482,11 @@ export function App() {
       </section>
 
       <main className="showcase editorial-container">
+        {filteredProjects.length === 0 && (
+          <p className="info-text" style={{ textAlign: 'center', padding: '2rem 0' }}>
+            No projects in this category yet. Message us on WhatsApp for relevant samples.
+          </p>
+        )}
         <div className="showcase-grid-2col">
           {[...filteredProjects]
             .sort((a, b) => a.order - b.order)

@@ -22,7 +22,7 @@ export function ProjectCard({
 
   const handleCardMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const card = cardRef.current;
-    if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!card || window.matchMedia('(hover: none), (prefers-reduced-motion: reduce)').matches) return;
     const rect = card.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;

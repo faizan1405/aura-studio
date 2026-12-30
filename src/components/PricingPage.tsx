@@ -76,8 +76,7 @@ export function PricingPage({ onNavigateHome }: PricingPageProps) {
 
                 <a
                   href={getWhatsAppUrl(
-                    plan.whatsappText ||
-                      `Hi! I am interested in the ${plan.name} plan (${plan.price}/${plan.period}).`
+                    `Hi! I am interested in the ${plan.name} plan (${plan.price} ${plan.period}). Please share more details.`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
