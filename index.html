@@ -57,23 +57,27 @@
         }
       }
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
+    <style>
+      /* First-paint skeleton, replaced as soon as the app starts. */
+      .boot { max-width: 1400px; margin: 0 auto; padding: 1rem clamp(1.25rem, 4vw, 3.5rem); }
+      .boot i { display: block; border-radius: 12px; margin-bottom: 1.25rem;
+        background: linear-gradient(100deg, #e6e9ef 30%, #f5f7fa 50%, #e6e9ef 70%) 0 0 / 300% 100%;
+        animation: boot 1.6s linear infinite; }
+      .boot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2rem; margin-top: 3rem; }
+      @keyframes boot { from { background-position: 100% 0; } to { background-position: 0 0; } }
+      @media (prefers-reduced-motion: reduce) { .boot i { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" aria-hidden="true">
+        <i style="height: 4.5rem; border-radius: 999px; margin-bottom: 4rem"></i>
+        <i style="height: 1rem; width: 9rem"></i>
+        <i style="height: 4rem; width: min(34rem, 100%)"></i>
+        <i style="height: 1rem; width: min(30rem, 90%)"></i>
+        <div class="boot-grid"><i style="height: 18rem"></i><i style="height: 18rem"></i></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

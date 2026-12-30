@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { PageSkeleton } from './components/Skeleton';
 import { useReveal } from './lib/reveal';
 import { PROJECTS, type ProjectItem } from './data/projects';
 import { Hero } from './components/Hero';
@@ -187,7 +188,7 @@ export function App() {
     return (
       <div ref={mainRef}>
         <Navbar currentRoute={route} onNavigate={navigateTo} />
-        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+        <Suspense fallback={<PageSkeleton />}>
           <PricingPage onNavigateHome={() => navigateTo('home')} />
         </Suspense>
         <Footer onBackToTop={handleBackToTop} />
@@ -199,7 +200,7 @@ export function App() {
     return (
       <div ref={mainRef}>
         <Navbar currentRoute={route} onNavigate={navigateTo} />
-        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+        <Suspense fallback={<PageSkeleton />}>
           <AboutPage onNavigatePricing={() => navigateTo('pricing')} />
         </Suspense>
         <Footer onBackToTop={handleBackToTop} />
@@ -211,7 +212,7 @@ export function App() {
     return (
       <div ref={mainRef}>
         <Navbar currentRoute={route} onNavigate={navigateTo} />
-        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+        <Suspense fallback={<PageSkeleton />}>
           <BlogPage slug={slug} onOpenPost={(id) => goTo(id ? `/blog/${id}` : '/blog')} />
         </Suspense>
         <Footer onBackToTop={handleBackToTop} />
@@ -223,7 +224,7 @@ export function App() {
     return (
       <div ref={mainRef}>
         <Navbar currentRoute={route} onNavigate={navigateTo} />
-        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+        <Suspense fallback={<PageSkeleton />}>
           <FaqPage />
         </Suspense>
         <Footer onBackToTop={handleBackToTop} />
@@ -235,7 +236,7 @@ export function App() {
     return (
       <div ref={mainRef}>
         <Navbar currentRoute={route} onNavigate={navigateTo} />
-        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+        <Suspense fallback={<PageSkeleton />}>
           <TermsPage />
         </Suspense>
         <Footer onBackToTop={handleBackToTop} />

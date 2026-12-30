@@ -1,3 +1,4 @@
+import { SmartImage } from './Skeleton';
 import { useEffect } from 'react';
 import { ArrowLeft, ArrowUpRight, BookOpen, Clock, MessageCircle } from 'lucide-react';
 import { ARTICLES } from '../data/articles';
@@ -44,7 +45,7 @@ export function BlogPage({ slug, onOpenPost }: BlogPageProps) {
 
             {selectedPost.image && (
               <div className="blog-reader-cover">
-                <img
+                <SmartImage
                   src={selectedPost.image}
                   alt={selectedPost.title}
                   loading="eager"
@@ -110,7 +111,7 @@ export function BlogPage({ slug, onOpenPost }: BlogPageProps) {
                   className="article-cover-wrap"
                   aria-label={`Read ${article.title}`}
                 >
-                  <img
+                  <SmartImage
                     src={article.image}
                     alt={article.title}
                     className="article-cover-img"

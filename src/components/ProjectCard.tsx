@@ -1,3 +1,4 @@
+import { SmartImage } from './Skeleton';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import type { ProjectItem } from '../data/projects';
 
@@ -35,7 +36,7 @@ export function ProjectCard({
         aria-label={`Visit ${project.name} website`}
       >
         <div className="project-media-inner">
-          <img
+          <SmartImage
             src={project.screenshot}
             alt={`${project.name} — ${project.category}`}
             className="project-image"

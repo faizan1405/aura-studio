@@ -1,3 +1,4 @@
+import { MapFrame } from './Skeleton';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
 
 interface AboutPageProps {
@@ -106,17 +107,10 @@ export function AboutPage({ onNavigatePricing }: AboutPageProps) {
               </div>
             </div>
 
-            <div className="office-map-wrap">
-              <iframe
-                title="Global Cloudshift Office — Innov8 Coworking Space, Connaught Place, New Delhi"
-                src="https://maps.google.com/maps?q=Innov8%20Coworking%20Space%20Regal%20Building%20Connaught%20Place%20New%20Delhi&t=&z=16&ie=UTF8&iwloc=&output=embed"
-                width="100%"
-                height="320"
-                style={{ border: 0, display: 'block', borderRadius: '12px' }}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
+            <MapFrame
+              title="Global Cloudshift Office — Innov8 Coworking Space, Connaught Place, New Delhi"
+              src="https://maps.google.com/maps?q=Innov8%20Coworking%20Space%20Regal%20Building%20Connaught%20Place%20New%20Delhi&t=&z=16&ie=UTF8&iwloc=&output=embed"
+            />
           </div>
         </div>
       </section>

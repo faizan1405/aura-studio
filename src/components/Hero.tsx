@@ -26,7 +26,7 @@ export function Hero({ totalProjects, onNavigatePricing }: HeroProps) {
 
       <h1 className="hero-title">
         <span className="line-wrap">
-          <span className="line-inner">Selected Work.</span>
+          <span className="line-inner">Selected <em>Work.</em></span>
         </span>
       </h1>
 
