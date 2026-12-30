@@ -1,13 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
+import { useReveal } from './lib/reveal';
 import { PROJECTS, type ProjectItem } from './data/projects';
 import { Hero } from './components/Hero';
 import { ProjectCard } from './components/ProjectCard';
 import { Footer } from './components/Footer';
-import { CustomCursor } from './components/CustomCursor';
 import { Navbar, type AppRoute } from './components/Navbar';
 
 const PricingPage = lazy(() =>
@@ -131,12 +127,8 @@ function getSlugFromPath(pathname: string): string | null {
   return pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1] ?? null;
 }
 
-gsap.registerPlugin(ScrollTrigger);
-
 export function App() {
   const mainRef = useRef<HTMLDivElement>(null);
-  const lenisRef = useRef<Lenis | null>(null);
-  const [cursorActive, setCursorActive] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [route, setRoute] = useState<AppRoute>(() =>
     getRouteFromPath(window.location.pathname)
@@ -159,8 +151,6 @@ export function App() {
     }
     setRoute(getRouteFromPath(path));
     setSlug(getSlugFromPath(path));
-    setCursorActive(false);
-    lenisRef.current?.scrollTo(0, { immediate: true });
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
@@ -186,163 +176,16 @@ export function App() {
     return getProjectCategoryGroup(p) === categoryFilter;
   });
 
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // The admin console has its own scroll areas, so keep native scrolling there.
-    if (prefersReduced || route === 'admin') return;
-
-    const lenis = new Lenis({
-      duration: 1.3,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      syncTouch: false,
-    });
-
-    lenisRef.current = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const raf = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
-
-    return () => {
-      gsap.ticker.remove(raf);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, [route === 'admin']);
-
-  useGSAP(
-    () => {
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReduced) return;
-
-      const cards = gsap.utils.toArray<HTMLElement>('.project-card');
-
-      const intro = gsap.utils.toArray<HTMLElement>('.hero-title, .hero-subtitle, .category-bar');
-      if (intro.length) gsap.from(intro, {
-        y: 30,
-        rotationX: 16,
-        transformPerspective: 800,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.1,
-        ease: 'power3.out',
-        clearProps: 'transform',
-      });
-
-      gsap.utils.toArray<HTMLElement>('.info-block, .terms-item').forEach((el, idx) => {
-        gsap.from(el, {
-          y: 36,
-          rotationX: 12,
-          scale: 0.96,
-          transformPerspective: 900,
-          opacity: 0,
-          duration: 0.85,
-          delay: (idx % 4) * 0.08,
-          ease: 'power3.out',
-          clearProps: 'transform',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 90%',
-            once: true,
-          },
-        });
-      });
-
-      cards.forEach((card, idx) => {
-        const mask = card.querySelector<HTMLElement>('.project-media-mask');
-        const inner = card.querySelector<HTMLElement>('.project-media-inner');
-        const meta = card.querySelector<HTMLElement>('.project-meta');
-        const staggerDelay = (idx % 2) * 0.08;
-
-        gsap.from(card, {
-          y: 42,
-          rotationX: 10,
-          scale: 0.96,
-          transformPerspective: 1000,
-          duration: 0.95,
-          delay: staggerDelay,
-          ease: 'power3.out',
-          clearProps: 'transform',
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 90%',
-            once: true,
-          },
-        });
-
-        if (mask) {
-          gsap.from(mask, {
-            clipPath: 'inset(10% 0% 10% 0%)',
-            opacity: 0.25,
-            duration: 1.15,
-            delay: staggerDelay,
-            ease: 'power3.out',
-            force3D: true,
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 88%',
-              once: true,
-            },
-          });
-        }
-
-        if (meta) {
-          gsap.from(meta, {
-            y: 20,
-            rotationX: 12,
-            transformPerspective: 700,
-            opacity: 0,
-            duration: 0.85,
-            delay: staggerDelay + 0.1,
-            ease: 'power3.out',
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 85%',
-              once: true,
-            },
-          });
-        }
-
-        if (inner) {
-          gsap.fromTo(
-            inner,
-            { yPercent: -2.5 },
-            {
-              yPercent: 2.5,
-              ease: 'none',
-              force3D: true,
-              scrollTrigger: {
-                trigger: card,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.6,
-              },
-            }
-          );
-        }
-      });
-    },
-    { scope: mainRef, dependencies: [route, categoryFilter], revertOnUpdate: true }
-  );
+  useReveal(mainRef, slug ? `${route}/${slug}` : route);
 
   const handleBackToTop = () => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 1.2 });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
 
   if (route === 'pricing') {
     return (
       <div ref={mainRef}>
-        <CustomCursor active={cursorActive} />
         <Navbar currentRoute={route} onNavigate={navigateTo} />
         <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
           <PricingPage onNavigateHome={() => navigateTo('home')} />
@@ -355,7 +198,6 @@ export function App() {
   if (route === 'about') {
     return (
       <div ref={mainRef}>
-        <CustomCursor active={cursorActive} />
         <Navbar currentRoute={route} onNavigate={navigateTo} />
         <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
           <AboutPage onNavigatePricing={() => navigateTo('pricing')} />
@@ -368,7 +210,6 @@ export function App() {
   if (route === 'blog') {
     return (
       <div ref={mainRef}>
-        <CustomCursor active={cursorActive} />
         <Navbar currentRoute={route} onNavigate={navigateTo} />
         <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
           <BlogPage slug={slug} onOpenPost={(id) => goTo(id ? `/blog/${id}` : '/blog')} />
@@ -381,7 +222,6 @@ export function App() {
   if (route === 'faq') {
     return (
       <div ref={mainRef}>
-        <CustomCursor active={cursorActive} />
         <Navbar currentRoute={route} onNavigate={navigateTo} />
         <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
           <FaqPage />
@@ -394,7 +234,6 @@ export function App() {
   if (route === 'terms') {
     return (
       <div ref={mainRef}>
-        <CustomCursor active={cursorActive} />
         <Navbar currentRoute={route} onNavigate={navigateTo} />
         <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
           <TermsPage />
@@ -437,7 +276,6 @@ export function App() {
 
   return (
     <div ref={mainRef}>
-      <CustomCursor active={cursorActive} />
       <Navbar currentRoute={route} onNavigate={navigateTo} />
       <Hero
         totalProjects={projects.length}
@@ -498,7 +336,6 @@ export function App() {
                 key={project.id}
                 project={project}
                 variant={project.featured ? 'featured' : 'standard'}
-                onCursorChange={setCursorActive}
               />
             ))}
         </div>
