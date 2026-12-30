@@ -45,7 +45,7 @@ export function AboutPage({ onNavigatePricing }: AboutPageProps) {
             <h2 className="info-heading">E-commerce &amp; Informative</h2>
             <p className="info-text">
               Whether you need a D2C storefront with cart and checkout or an
-              authoritative business presence, our catalog spans 35+ live
+              authoritative business presence, our showcase features 4 live
               production websites across industries.
             </p>
           </div>

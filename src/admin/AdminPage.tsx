@@ -309,8 +309,7 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
   );
 
   const checks = [
-    { ok: Boolean(data.settings.metaPixelId), text: data.settings.metaPixelId ? 'Meta Pixel connected' : 'Meta Pixel not connected', fix: 'Add your Pixel ID in Settings so ads can learn who messages you.', tab: 'settings' as Tab },
-    { ok: data.projects.length >= 6, text: `${data.projects.length} projects in portfolio`, fix: 'The About page says 35+ live websites. Show more work or change that line.', tab: 'projects' as Tab },
+    { ok: data.projects.length >= 4, text: `${data.projects.length} projects in portfolio`, fix: 'Add your featured projects in Projects.', tab: 'projects' as Tab },
     { ok: Boolean(token), text: token ? 'GitHub connected for publishing' : 'GitHub not connected', fix: 'Connect once in Settings, then Publish works.', tab: 'settings' as Tab },
   ];
 
@@ -484,7 +483,6 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
               token={token}
               changes={changes}
               notify={notify}
-              onPixel={(metaPixelId) => update({ settings: { metaPixelId } })}
               onToken={(value, remember) => {
                 setToken(value);
                 storage.set('session', TOKEN_KEY, value || null);
@@ -704,13 +702,12 @@ interface SettingsProps {
   token: string;
   changes: number;
   notify: (text: string, bad?: boolean) => void;
-  onPixel: (id: string) => void;
   onToken: (value: string, remember: boolean) => void;
   onImport: (sections: Partial<Content>) => void;
   onDiscard: () => void;
 }
 
-function SettingsPanel({ data, token, changes, notify, onPixel, onToken, onImport, onDiscard }: SettingsProps) {
+function SettingsPanel({ data, token, changes, notify, onToken, onImport, onDiscard }: SettingsProps) {
   const [value, setValue] = useState('');
   const [remember, setRemember] = useState(false);
 
@@ -754,14 +751,6 @@ function SettingsPanel({ data, token, changes, notify, onPixel, onToken, onImpor
             <button type="submit" className="ad-btn ad-btn-dark">Connect</button>
           </form>
         )}
-      </section>
-
-      <section className="ad-card">
-        <h2>Meta Pixel</h2>
-        <p>Tracks page views, and counts each WhatsApp click as a Lead.</p>
-        <Field label="Pixel ID" hint="Numbers only. Find it in Meta Events Manager. Publish after adding.">
-          <input inputMode="numeric" value={data.settings.metaPixelId} onChange={(e) => onPixel(e.target.value.replace(/\D/g, ''))} />
-        </Field>
       </section>
 
       <section className="ad-card">

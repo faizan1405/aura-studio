@@ -4,7 +4,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { PROJECTS, type ProjectItem } from './data/projects';
-import { trackPageView, trackWhatsAppLeads } from './lib/pixel';
 import { Hero } from './components/Hero';
 import { ProjectCard } from './components/ProjectCard';
 import { Footer } from './components/Footer';
@@ -178,10 +177,7 @@ export function App() {
     document
       .querySelector('meta[name="robots"]')
       ?.setAttribute('content', route === 'admin' || route === 'notfound' ? 'noindex, nofollow' : 'index, follow');
-    if (route !== 'admin') trackPageView();
   }, [route, slug]);
-
-  useEffect(() => trackWhatsAppLeads(), []);
 
   const projects = PROJECTS;
 
