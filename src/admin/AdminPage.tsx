@@ -190,6 +190,7 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [token, setToken] = useState(() => storage.get('session', TOKEN_KEY) ?? storage.get('local', TOKEN_KEY) ?? '');
+  const [question, setQuestion] = useState<Question | null>(null);
   const toastTimer = useRef<number>(0);
 
   const { data } = draft;
@@ -226,9 +227,14 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
   };
 
   const remove = (key: ListKey, id: string, label: string) => {
-    if (!window.confirm(`Delete "${label}"? It leaves the website when you publish.`)) return;
-    setList(key, (data[key] as { id: string }[]).filter((i) => i.id !== id) as Content[ListKey]);
-    notify('Removed from draft');
+    setQuestion({
+      text: `Delete "${label}"? It leaves the website when you publish.`,
+      yes: 'Delete',
+      run: () => {
+        setList(key, (data[key] as { id: string }[]).filter((i) => i.id !== id) as Content[ListKey]);
+        notify('Removed from draft');
+      },
+    });
   };
 
   const saveItem = (next: Editing) => {
@@ -242,7 +248,9 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
   };
 
   const handlePublish = async () => {
+    if (!changes) return notify('Nothing new to publish. Edit something first.');
     if (!token) {
+      window.scrollTo({ top: 0 });
       setTab('settings');
       return notify('Connect GitHub first. One time setup, see the steps below.', true);
     }
@@ -323,7 +331,7 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
             <button type="button" className="ad-icon" onClick={onSignOut} aria-label="Sign out">
               <Lock size={16} />
             </button>
-            <button type="button" className="ad-btn ad-btn-primary" disabled={!changes || publishing} onClick={handlePublish}>
+            <button type="button" className="ad-btn ad-btn-primary" disabled={publishing} onClick={handlePublish}>
               <Rocket size={15} /> {publishing ? 'Publishing…' : 'Publish'}
             </button>
           </div>
@@ -483,18 +491,54 @@ function Console({ onNavigateHome, onSignOut }: { onNavigateHome: () => void; on
                 storage.set('local', TOKEN_KEY, value && remember ? value : null);
               }}
               onImport={update}
-              onDiscard={() => {
-                if (!window.confirm('Discard all unpublished changes?')) return;
-                commitDraft({ base: LIVE, data: LIVE });
-                notify('Draft discarded');
-              }}
+              onDiscard={() =>
+                setQuestion({
+                  text: 'Discard all unpublished changes?',
+                  yes: 'Discard',
+                  run: () => {
+                    commitDraft({ base: LIVE, data: LIVE });
+                    notify('Draft discarded');
+                  },
+                })
+              }
             />
           )}
         </main>
       </div>
 
+      {question && <Confirm question={question} onClose={() => setQuestion(null)} />}
       {editing && <Editor editing={editing} data={data} onClose={() => setEditing(null)} onSave={saveItem} />}
       {toast && <div className={`ad-toast${toast.bad ? ' is-bad' : ''}`} role="alert">{toast.text}</div>}
+    </div>
+  );
+}
+
+interface Question {
+  text: string;
+  yes: string;
+  run: () => void;
+}
+
+/* An in-page dialog: browsers can silently block window.confirm, which makes buttons look dead. */
+function Confirm({ question, onClose }: { question: Question; onClose: () => void }) {
+  return (
+    <div className="ad-overlay ad-confirm" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+      <div className="ad-card" role="alertdialog" aria-modal="true" aria-label={question.text}>
+        <p>{question.text}</p>
+        <div className="ad-row-buttons">
+          <button type="button" className="ad-btn ad-btn-ghost" autoFocus onClick={onClose}>Cancel</button>
+          <button
+            type="button"
+            className="ad-btn ad-btn-danger"
+            onClick={() => {
+              onClose();
+              question.run();
+            }}
+          >
+            {question.yes}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -519,9 +563,8 @@ function Editor({ editing, data, onClose, onSave }: { editing: Editing; data: Co
   const initial = useRef(item);
 
   const set = (field: string, value: unknown) => setItem((prev) => ({ ...prev, [field]: value }));
-  const close = () => {
-    if (same(initial.current, item) || window.confirm('Close without saving?')) onClose();
-  };
+  const [leaving, setLeaving] = useState(false);
+  const close = () => (same(initial.current, item) ? onClose() : setLeaving(true));
   const bind = (field: string) => ({
     value: (item[field] ?? '') as string,
     onChange: (e: { target: { value: string } }) => set(field, e.target.value),
@@ -651,6 +694,7 @@ function Editor({ editing, data, onClose, onSave }: { editing: Editing; data: Co
           <button type="submit" className="ad-btn ad-btn-primary">Save to draft</button>
         </div>
       </form>
+      {leaving && <Confirm question={{ text: 'Close without saving?', yes: 'Close', run: onClose }} onClose={() => setLeaving(false)} />}
     </div>
   );
 }

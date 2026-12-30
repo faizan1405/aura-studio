@@ -121,3 +121,9 @@
   .ad-top-actions .ad-btn svg { display: none; }
   .ad-status { font-size: 0.6rem; padding: 0.25rem 0.45rem; }
 }
+
+.ad-confirm { z-index: 70; justify-content: center; align-items: center; padding: 1rem; }
+.ad-confirm .ad-card { width: min(380px, 100%); }
+.ad-confirm p { margin-bottom: 1rem; }
+.ad-confirm .ad-row-buttons { justify-content: flex-end; }
+.ad-btn-danger { background: #be123c; color: #fff; }
