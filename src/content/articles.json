@@ -12,7 +12,7 @@
       "At Global Cloudshift, we optimize every build with route-level code splitting, compressed assets, and immutable CDN caching so your portfolio or e-commerce store feels native and effortless.",
       "Faster websites also rank higher on Google Search, giving your business compounding organic visibility without extra ad spend."
     ],
-    "image": "/screenshots/gcs-3d.webp"
+    "image": "/blog/blog-01.jpg"
   },
   {
     "id": "ecommerce-vs-informative-website",
@@ -27,7 +27,7 @@
       "On the other hand, service businesses, agencies, consultants, and clinics benefit most from a Business Informative website—designed to build trust, showcase case studies, and drive direct WhatsApp inquiries.",
       "Our monthly plans start at ₹1,500/month for portfolios, ₹2,000/month for business informative sites, and ₹2,500/month for e-commerce."
     ],
-    "image": "/screenshots/gcs-ecommerce.webp"
+    "image": "/blog/blog-02.jpg"
   },
   {
     "id": "whatsapp-commerce-india",
@@ -42,7 +42,7 @@
       "By embedding pre-filled WhatsApp CTAs directly on every product or service card, visitors can inquire about a specific plan or website style in one tap.",
       "This simple shift consistently increases lead response rates and shortens the sales cycle."
     ],
-    "image": "/screenshots/being-you-always.jpg"
+    "image": "/blog/blog-03.jpg"
   },
   {
     "id": "mobile-first-design-2026",
@@ -57,7 +57,7 @@
       "A true mobile-first layout uses compact card heights, horizontally scrollable category pills, and generous 44px+ touch targets so every action feels natural with one thumb.",
       "Every Global Cloudshift website is tested across mobile and desktop viewports before launch."
     ],
-    "image": "/screenshots/gcs-portfolio.webp"
+    "image": "/blog/blog-04.jpg"
   },
   {
     "id": "seo-fundamentals-for-new-domains",
@@ -72,7 +72,7 @@
       "Always include a clean canonical URL, robots.txt, sitemap.xml, Organization JSON-LD schema, and a dedicated 1200x630 Open Graph image so links shared on WhatsApp and LinkedIn look sharp.",
       "Combining clean HTML semantics with fast Core Web Vitals sets a strong foundation for long-term search rankings."
     ],
-    "image": "/screenshots/afforda-technologies.jpg"
+    "image": "/blog/blog-16.jpg"
   },
   {
     "id": "swiss-modernist-web-aesthetics",
@@ -87,7 +87,7 @@
       "Swiss modernist design relies on clear visual hierarchy, generous whitespace, and purposeful accent colors—like Electric Cobalt and Vivid Emerald—to guide attention straight to your call to action.",
       "The result is a timeless, editorial digital presence that stands out in any industry."
     ],
-    "image": "/screenshots/monoform.jpg"
+    "image": "/blog/blog-18.jpg"
   },
   {
     "id": "monthly-managed-websites-explained",
@@ -102,7 +102,7 @@
       "With a managed monthly plan, your hosting, SSL, performance tuning, and regular content updates are handled continuously for a predictable monthly fee.",
       "You can focus on running your business while your website stays fast, secure, and current."
     ],
-    "image": "/screenshots/gcs-business.webp"
+    "image": "/blog/blog-20.jpg"
   },
   {
     "id": "portfolio-websites-for-creators",
@@ -117,7 +117,7 @@
       "Pair each project preview with a direct link to the live site and an instant inquiry button so interested clients can reach you while their intent is highest.",
       "Clean presentation signals attention to detail before you even speak on a call."
     ],
-    "image": "/screenshots/photography-studio.jpg"
+    "image": "/blog/blog-15.jpg"
   },
   {
     "id": "ssl-cdn-and-domain-setup",
@@ -132,7 +132,7 @@
       "Pairing a custom domain with a global CDN ensures your HTML, images, and scripts are served from the edge node closest to each visitor—cutting latency down to milliseconds.",
       "Every Global Cloudshift deployment ships with HTTPS and CDN caching configured out of the box."
     ],
-    "image": "/screenshots/corronite.jpg"
+    "image": "/blog/blog-19.jpg"
   },
   {
     "id": "scaling-d2c-ecommerce-storefronts",
@@ -147,7 +147,7 @@
       "Once order volume grows, upgrading to an Advanced E-commerce setup adds automated payment gateways, shipping tracking, and deeper analytics.",
       "Our tiered plans—₹2,500/month for Standard and ₹4,500/month for Advanced—let you scale at your own pace."
     ],
-    "image": "/screenshots/kalavruti-couture.jpg"
+    "image": "/blog/blog-17.jpg"
   },
   {
     "id": "core-web-vitals-2026",
@@ -162,7 +162,7 @@
       "Cumulative Layout Shift (CLS) ensures images and buttons never jump around while loading—achieved by setting explicit width and height attributes.",
       "Every Global Cloudshift site is engineered to score 95+ across Core Web Vitals."
     ],
-    "image": "/screenshots/lumen-academy.jpg"
+    "image": "/blog/blog-01.jpg"
   },
   {
     "id": "b2b-lead-generation-websites",
@@ -177,7 +177,7 @@
       "Pairing an authoritative About page with transparent monthly pricing builds immediate credibility.",
       "Direct WhatsApp CTAs let decision-makers start a conversation in seconds."
     ],
-    "image": "/screenshots/mehra-associates.jpg"
+    "image": "/blog/blog-02.jpg"
   },
   {
     "id": "custom-domain-branding-trust",
@@ -192,7 +192,7 @@
       "A branded domain like globalcloudshift.com looks professional on business cards, invoices, and WhatsApp link previews.",
       "It also unlocks Google Search indexing and structured rich results."
     ],
-    "image": "/screenshots/forme-jewelry.jpg"
+    "image": "/blog/blog-13.jpg"
   },
   {
     "id": "open-graph-whatsapp-previews",
@@ -207,7 +207,7 @@
       "Using a dedicated 1200x630 brand card for og:image ensures your logo and tagline appear crisp and consistent every time.",
       "Pair it with Twitter Card tags for complete cross-platform coverage."
     ],
-    "image": "/screenshots/mehek-fragrances.jpg"
+    "image": "/blog/blog-14.jpg"
   },
   {
     "id": "architecture-interior-websites",
@@ -222,7 +222,7 @@
       "Using disciplined grid spacing and smooth scroll-triggered reveals creates an editorial gallery feel.",
       "Clients can browse projects effortlessly and book a consultation in one tap."
     ],
-    "image": "/screenshots/atelier-interior.jpg"
+    "image": "/blog/blog-15.jpg"
   },
   {
     "id": "local-seo-for-service-businesses",
@@ -237,7 +237,7 @@
       "Adding Organization JSON-LD schema with your phone number and social profiles helps Google verify your business.",
       "Combine that with a clean sitemap.xml and robots.txt for reliable indexing."
     ],
-    "image": "/screenshots/ai-realty.jpg"
+    "image": "/blog/blog-16.jpg"
   },
   {
     "id": "choosing-right-ecommerce-tier",
@@ -252,7 +252,7 @@
       "Scaling brands benefit from automated payment gateways, order tracking, and advanced filtering.",
       "Our ₹2,500/month Standard and ₹4,500/month Advanced plans are built for both stages."
     ],
-    "image": "/screenshots/noctra-mattress.jpg"
+    "image": "/blog/blog-17.jpg"
   },
   {
     "id": "glassmorphism-and-micro-interactions",
@@ -267,7 +267,7 @@
       "By animating only GPU-composited properties like transform and opacity—and disabling heavy tilt on touch devices—your site stays silky smooth.",
       "The result is a premium feel on both desktop and mobile."
     ],
-    "image": "/screenshots/bmw-m4-showcase.jpg"
+    "image": "/blog/blog-18.jpg"
   },
   {
     "id": "website-security-and-headers",
@@ -282,7 +282,7 @@
       "Adding a clean Referrer-Policy protects user privacy while keeping analytics accurate.",
       "These headers are lightweight, zero-cost, and standard across our deployments."
     ],
-    "image": "/screenshots/marble-foundation.jpg"
+    "image": "/blog/blog-19.jpg"
   },
   {
     "id": "from-idea-to-live-website",
@@ -297,6 +297,6 @@
       "Share your logo, content, and domain preferences directly on WhatsApp (+91 98737 21207).",
       "We handle design, speed optimization, SEO setup, and hosting so you can launch fast."
     ],
-    "image": "/screenshots/anj-designs.jpg"
+    "image": "/blog/blog-20.jpg"
   }
 ]
