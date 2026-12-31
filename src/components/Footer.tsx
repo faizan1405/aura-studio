@@ -1,5 +1,6 @@
 import { MessageCircle } from 'lucide-react';
-import { INSTAGRAM, MAP_LINK, PHONE, WA_HELLO } from '../lib/site';
+import { SITE } from '../data/content';
+import { mapLink, phone, waHello } from '../lib/site';
 import { Mark } from './Mark';
 import type { AppRoute } from './Navbar';
 
@@ -11,8 +12,8 @@ export function Footer({ onNavigate }: { onNavigate: (r: AppRoute) => void }) {
   return (
     <footer className="foot">
       <div className="wrap foot-top">
-        <h2>Tell us what you sell. We will show you the site.</h2>
-        <a className="btn btn-white btn-big" href={WA_HELLO} target="_blank" rel="noopener noreferrer"><MessageCircle size={22} />Message {PHONE}</a>
+        <h2>{SITE.home.footerTitle}</h2>
+        <a className="btn btn-white btn-big" href={waHello()} target="_blank" rel="noopener noreferrer"><MessageCircle size={22} />Message {phone()}</a>
       </div>
       <Mark className="foot-mark" mono />
       <div className="wrap foot-base">
@@ -24,9 +25,9 @@ export function Footer({ onNavigate }: { onNavigate: (r: AppRoute) => void }) {
               onNavigate(route);
             }}>{label}</a>
           ))}
-          <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href={SITE.contact.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
         </nav>
-        <p><a href={MAP_LINK} target="_blank" rel="noopener noreferrer">Innov8, Regal Building, Connaught Place, New Delhi</a></p>
+        <p><a href={mapLink()} target="_blank" rel="noopener noreferrer">{SITE.contact.shortAddress}</a></p>
         <p>© {new Date().getFullYear()} Global Cloudshift</p>
       </div>
     </footer>

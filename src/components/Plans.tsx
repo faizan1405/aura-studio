@@ -1,6 +1,6 @@
 import { Check, MessageCircle } from 'lucide-react';
-import { PLANS } from '../data/pricing';
-import { PHONE, wa } from '../lib/site';
+import { PLANS, SITE } from '../data/content';
+import { fill, wa } from '../lib/site';
 
 export function Plans() {
   return (
@@ -17,7 +17,7 @@ export function Plans() {
         </article>
       ))}
       <div className="plans-note">
-        <p>Need something else? Tell us on WhatsApp ({PHONE}) and we will quote for it. Domain names are billed separately at the registrar's price. Cancel any time before the next billing date.</p>
+        <p>{fill(SITE.home.plansNote)}</p>
         <a className="btn btn-line" target="_blank" rel="noopener noreferrer" href={wa('Hi! Meri website ki requirement thodi alag hai. Custom quote chahiye.')}>Ask for a custom quote</a>
       </div>
     </div>
@@ -28,8 +28,8 @@ export function PricingPage() {
   return (
     <main className="on-ink">
       <header className="page-head"><div className="wrap">
-        <h1>One price a month, site included</h1>
-        <p>Design, hosting and monthly updates come with every plan.</p>
+        <h1>{SITE.pages.pricing.title}</h1>
+        <p>{fill(SITE.pages.pricing.intro)}</p>
       </div></header>
       <div className="wrap"><Plans /></div>
     </main>

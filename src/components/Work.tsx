@@ -1,23 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { PROJECTS, type ProjectItem } from '../data/projects';
+import { PROJECTS, SITE, type ProjectItem } from '../data/content';
 import { asset, calm } from '../lib/site';
 import { SmartImage } from './Skeleton';
 
-const ordered = [...PROJECTS].sort((a, b) => a.order - b.order);
-/** The homepage reel shows the first four sites by order. */
-const reel = ordered.slice(0, 4);
-
-/** Backdrop for each site, and whether the text on it is light. Unknown sites take the last one. */
-const BACKDROPS: Record<string, [string, boolean]> = {
-  'gcs-ecommerce': ['#ffd2bd', false],
-  'gcs-3d': ['#bccbe4', false],
-  'gcs-portfolio': ['#5a3b52', true],
-  'gcs-business': ['#0b1a45', true],
-};
-const PHONE_SHOTS = new Set(Object.keys(BACKDROPS));
-const backdrop = (p: ProjectItem) => BACKDROPS[p.id] ?? (['#0b1a45', true] as [string, boolean]);
-const phoneShot = (p: ProjectItem) => (PHONE_SHOTS.has(p.id) ? asset(`/screenshots/phone/${p.id}.webp`) : asset(p.screenshot));
+const ordered = () => [...PROJECTS].sort((a, b) => a.order - b.order);
+const backdrop = (p: ProjectItem) => (/^#[0-9a-f]{6}$/i.test(p.colour ?? '') ? p.colour! : '#0b1a45');
+/** Dark backdrops get white text. */
+const isDark = (hex: string) => { const [r, g, b] = rgb(hex); return r * 0.299 + g * 0.587 + b * 0.114 < 140; };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => { const t = clamp(v); return t * t * (3 - 2 * t); };
@@ -30,13 +20,16 @@ export function WorkReel() {
   const strip = useRef<HTMLDivElement>(null);
   const [live] = useState(() => !calm());
   const [at, setAt] = useState(0);
+  // The homepage shows the first four sites by order.
+  const reel = ordered().slice(0, 4);
   const last = reel.length - 1;
+  const look = reel.map((p) => p.id + backdrop(p)).join();
 
   useEffect(() => {
-    if (!live) return;
+    if (!live || last < 0) return;
     const root = track.current!, box = pane.current!, row = strip.current!;
     const panels = [...row.children] as HTMLElement[];
-    const colours = reel.map((p) => rgb(backdrop(p)[0]));
+    const colours = reel.map((p) => rgb(backdrop(p)));
     let raf = 0, p = -1, target = 0, seen = false;
     const read = () => {
       const r = root.getBoundingClientRect();
@@ -68,7 +61,7 @@ export function WorkReel() {
       cancelAnimationFrame(raf); io.disconnect();
       removeEventListener('scroll', wake); removeEventListener('resize', wake);
     };
-  }, [live, last]);
+  }, [live, last, look]);
 
   const goTo = (i: number, behavior: ScrollBehavior = 'smooth') => {
     if (!live) { (strip.current!.children[i] as HTMLElement).scrollIntoView({ inline: 'start', block: 'nearest' }); return; }
@@ -77,11 +70,12 @@ export function WorkReel() {
     scrollTo({ top: top + (el.offsetHeight - innerHeight) * clamp((i + 0.25) / (last + 0.5)), behavior });
   };
 
+  if (last < 0) return null;
   return (
     <section ref={track} className={`reel${live ? '' : ' is-static'}`} style={live ? { height: `${100 + reel.length * 85}vh` } : undefined} aria-labelledby="work-title">
-      <div ref={pane} className="reel-pane" data-light={live && backdrop(reel[at])[1]} style={{ backgroundColor: backdrop(reel[0])[0] }}>
+      <div ref={pane} className="reel-pane" data-light={live && isDark(backdrop(reel[Math.min(at, last)]))} style={{ backgroundColor: backdrop(reel[0]) }}>
         <div className="wrap reel-head">
-          <h2 id="work-title">Open one and click around</h2>
+          <h2 id="work-title">{SITE.home.workTitle}</h2>
           <div className="reel-tabs">
             {reel.map((p, i) => (
               <button key={p.id} type="button" aria-label={`Show ${p.name}`} aria-current={at === i} onClick={() => goTo(i)}><span>{p.name}</span></button>
@@ -93,7 +87,7 @@ export function WorkReel() {
             <a key={p.id} className="reel-site" href={p.url} target="_blank" rel="noopener noreferrer"
               onFocus={(e) => { if (live && e.currentTarget.matches(':focus-visible') && at !== i) goTo(i, 'auto'); }}>
               <span className="reel-desk"><img src={asset(p.screenshot)} alt={`${p.name} website`} width={1440} height={900} loading="lazy" decoding="async" /></span>
-              <span className="reel-phone"><img src={phoneShot(p)} alt="" width={640} height={1313} loading="lazy" decoding="async" /></span>
+              <span className="reel-phone"><img src={asset(p.phone || p.screenshot)} alt="" width={640} height={1313} loading="lazy" decoding="async" /></span>
               <span className="reel-text">
                 <b>{p.name}</b>
                 <span>{p.category}, demo</span>
@@ -111,11 +105,11 @@ export function WorkPage() {
   return (
     <main>
       <header className="page-head"><div className="wrap">
-        <h1>Sites you can open</h1>
-        <p>Demo websites for made-up brands, each one live. Pick the kind closest to your business and see how it feels on your phone.</p>
+        <h1>{SITE.pages.work.title}</h1>
+        <p>{SITE.pages.work.intro}</p>
       </div></header>
       <div className="wrap work-grid">
-        {ordered.map((p, i) => (
+        {ordered().map((p, i) => (
           <a key={p.id} className="site" href={p.url} target="_blank" rel="noopener noreferrer">
             <span className="site-shot"><SmartImage src={asset(p.screenshot)} alt={`${p.name} homepage`} loading={i < 2 ? 'eager' : 'lazy'} /></span>
             <span className="site-label">

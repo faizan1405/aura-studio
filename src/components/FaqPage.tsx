@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
-import { FAQS, type FaqItem } from '../data/faqs';
+import { FAQS, SITE, type FaqItem } from '../data/content';
+import { fill } from '../lib/site';
 
 export function Faqs({ items }: { items: FaqItem[] }) {
   return (
@@ -7,7 +8,7 @@ export function Faqs({ items }: { items: FaqItem[] }) {
       {items.map((f) => (
         <details key={f.id}>
           <summary>{f.question}<Plus size={22} aria-hidden="true" /></summary>
-          <p>{f.answer}</p>
+          <p>{fill(f.answer)}</p>
         </details>
       ))}
     </div>
@@ -18,8 +19,8 @@ export function FaqPage() {
   return (
     <main>
       <header className="page-head"><div className="wrap">
-        <h1>Questions people ask us</h1>
-        <p>Plans, timelines, domains and support.</p>
+        <h1>{SITE.pages.faq.title}</h1>
+        <p>{fill(SITE.pages.faq.intro)}</p>
       </div></header>
       <div className="wrap page-body narrow"><Faqs items={FAQS} /></div>
     </main>

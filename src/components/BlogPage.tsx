@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { ARTICLES } from '../data/articles';
+import { ARTICLES, SITE } from '../data/content';
 import { asset } from '../lib/site';
 import { SmartImage } from './Skeleton';
 
@@ -33,8 +33,8 @@ export function BlogPage({ slug, onOpenPost }: BlogPageProps) {
   return (
     <main>
       <header className="page-head"><div className="wrap">
-        <h1>Notes on websites that sell</h1>
-        <p>Short reads on speed, search, online stores and design.</p>
+        <h1>{SITE.pages.blog.title}</h1>
+        <p>{SITE.pages.blog.intro}</p>
       </div></header>
       <div className="wrap page-body posts">
         {ARTICLES.map((a) => (

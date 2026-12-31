@@ -1,0 +1,223 @@
+{
+  "contact": {
+    "whatsapp": "919873721207",
+    "hello": "Hi! Mujhe apne business ke liye website banwani hai. Plans ki details bhej dijiye.",
+    "instagram": "https://www.instagram.com/globalcloudshift",
+    "shortAddress": "Innov8, Regal Building, Connaught Place, New Delhi",
+    "address": "Innov8 Coworking Space, Regal Building, Connaught Circle, Hanuman Road Area, New Delhi",
+    "mapSearch": "Innov8 Coworking Space Regal Building Connaught Place New Delhi"
+  },
+  "home": {
+    "headline": "Your website, by the month",
+    "intro": "We design it, host it and keep it updated. Plans start at {price} a month.",
+    "steps": [
+      {
+        "title": "We design it around your business",
+        "body": "You send a logo, some photos and a few lines about what you do. We turn them into a site that looks like yours."
+      },
+      {
+        "title": "We keep it online and up to date",
+        "body": "Hosting, the security certificate and monthly changes are part of the plan. New offer this week? Message us and we put it up."
+      },
+      {
+        "title": "Customers reach you on WhatsApp",
+        "body": "One tap on your site opens a chat with you, with the product or service already typed in."
+      }
+    ],
+    "tryTitle": "Now put your name on it",
+    "workTitle": "Open one and click around",
+    "changeTitle": "Send a message, the site changes",
+    "changeText": "That is how updates work on every plan. Tap one and watch {name}.",
+    "plansTitle": "Pick a plan, change it later",
+    "plansNote": "Need something else? Tell us on WhatsApp ({phone}) and we will quote for it. Domain names are billed separately at the registrar's price. Cancel any time before the next billing date.",
+    "worthTitle": "How many customers pay for the site?",
+    "journeyTitle": "From first message to live site",
+    "journey": [
+      {
+        "title": "Say hello on WhatsApp",
+        "body": "Tell us what you sell and which plan looks right."
+      },
+      {
+        "title": "Send your material",
+        "body": "Logo, photos and a few lines of text are enough to begin."
+      },
+      {
+        "title": "Your site goes live",
+        "body": "3 to 5 business days for portfolio and business sites, 5 to 10 for stores."
+      },
+      {
+        "title": "We look after it",
+        "body": "Hosting stays on, and small changes are a message away."
+      }
+    ],
+    "faqTitle": "Before you message us",
+    "faqPicks": [
+      "faq-4",
+      "faq-5",
+      "faq-6",
+      "faq-14",
+      "faq-18",
+      "faq-15"
+    ],
+    "footerTitle": "Tell us what you sell. We will show you the site."
+  },
+  "samples": {
+    "store": {
+      "sample": "Rangrez Home",
+      "line": "Handmade things for a lived-in home.",
+      "cta": "Shop the collection",
+      "nav": [
+        "Cushions",
+        "Brass",
+        "Pottery"
+      ],
+      "news": "Diwali offer: 20% off this week",
+      "hours": "Showroom open Sunday, 11 am to 8 pm",
+      "chat": [
+        "Hi, is the brass urli in stock?",
+        "Yes! Shall I pack one for you?"
+      ],
+      "requests": {
+        "news": [
+          "Diwali offer laga do, 20% off",
+          "Laga diya. Offer sabse upar hai."
+        ],
+        "photo": [
+          "Photo badlo, Diwali wali lagao",
+          "Nayi photo lag gayi."
+        ],
+        "hours": [
+          "Sunday ki timing bhi likh do",
+          "Likh di, 11 se 8."
+        ],
+        "button": [
+          "Button par \"Call now\" kar do",
+          "Kar diya. Ab button se call lagega."
+        ]
+      },
+      "photo": "/mock/store.webp",
+      "photo2": "/mock/store-2.webp",
+      "words": "dark",
+      "words2": "white"
+    },
+    "business": {
+      "sample": "Neem Dental",
+      "line": "Gentle dental care, open till 9 pm.",
+      "cta": "Book a visit",
+      "nav": [
+        "Treatments",
+        "Doctors",
+        "Visit us"
+      ],
+      "news": "Free check-up camp this Saturday",
+      "hours": "Now open Sunday, 10 am to 2 pm",
+      "chat": [
+        "Hi, any slot free tomorrow?",
+        "Yes, 5:30 pm. Shall I book it?"
+      ],
+      "requests": {
+        "news": [
+          "Saturday ko free check-up camp hai, laga do",
+          "Laga diya. Sabse upar dikh raha hai."
+        ],
+        "photo": [
+          "Naye room ki photo lagao",
+          "Nayi photo lag gayi."
+        ],
+        "hours": [
+          "Ab Sunday ko bhi khule hain",
+          "Likh diya, 10 se 2."
+        ],
+        "button": [
+          "Button par \"Call now\" kar do",
+          "Kar diya. Ab button se call lagega."
+        ]
+      },
+      "photo": "/mock/business.webp",
+      "photo2": "/mock/business-2.webp",
+      "words": "white",
+      "words2": "white"
+    },
+    "portfolio": {
+      "sample": "Naina Kapoor",
+      "line": "Photographs of old towns after dark.",
+      "cta": "See the work",
+      "nav": [
+        "Travel",
+        "Portraits",
+        "Contact"
+      ],
+      "news": "New series: Banaras before sunrise",
+      "hours": "Taking wedding bookings for February",
+      "chat": [
+        "Hi, are you free on 14 February?",
+        "I am! Tell me about the shoot."
+      ],
+      "requests": {
+        "news": [
+          "Banaras wali series announce kar do",
+          "Kar di. Sabse upar dikh rahi hai."
+        ],
+        "photo": [
+          "Cover par Banaras ki photo lagao",
+          "Nayi cover photo lag gayi."
+        ],
+        "hours": [
+          "Likho ki February ki booking khuli hai",
+          "Likh diya."
+        ],
+        "button": [
+          "Button par \"Call now\" kar do",
+          "Kar diya. Ab button se call lagega."
+        ]
+      },
+      "photo": "/mock/portfolio.webp",
+      "photo2": "/mock/portfolio-2.webp",
+      "words": "white",
+      "words2": "white"
+    }
+  },
+  "pages": {
+    "work": {
+      "title": "Sites you can open",
+      "intro": "Demo websites for made-up brands, each one live. Pick the kind closest to your business and see how it feels on your phone."
+    },
+    "pricing": {
+      "title": "One price a month, site included",
+      "intro": "Design, hosting and monthly updates come with every plan."
+    },
+    "about": {
+      "title": "A web studio you pay monthly",
+      "intro": "Global Cloudshift designs, builds and looks after websites from Connaught Place, New Delhi."
+    },
+    "blog": {
+      "title": "Notes on websites that sell",
+      "intro": "Short reads on speed, search, online stores and design."
+    },
+    "faq": {
+      "title": "Questions people ask us",
+      "intro": "Plans, timelines, domains and support."
+    },
+    "terms": {
+      "title": "Terms and conditions",
+      "intro": "What you agree to when we design, host and maintain your website."
+    }
+  },
+  "about": {
+    "facts": [
+      {
+        "title": "Why monthly",
+        "body": "A large bill up front stops many small businesses from getting a proper site, and a site nobody maintains goes stale. A monthly plan spreads the cost and keeps someone responsible for it."
+      },
+      {
+        "title": "What we build",
+        "body": "Portfolios, business sites and online stores, including stores with payments, shipping and order tracking. The demo sites are live, so you can judge the work before you message."
+      },
+      {
+        "title": "What stays yours",
+        "body": "Your name, logo, photos and text belong to you. You can move up a plan as you grow, or cancel before the next billing date."
+      }
+    ],
+    "officeTitle": "Find us in Connaught Place"
+  }
+}

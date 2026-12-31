@@ -6,7 +6,9 @@
     "category": "E-commerce Store",
     "screenshot": "/screenshots/gcs-ecommerce.webp",
     "url": "https://ecom.globalcloudshift.com",
-    "featured": false
+    "featured": false,
+    "phone": "/screenshots/phone/gcs-ecommerce.webp",
+    "colour": "#ffd2bd"
   },
   {
     "id": "gcs-3d",
@@ -15,7 +17,9 @@
     "category": "3D Interactive Product",
     "screenshot": "/screenshots/gcs-3d.webp",
     "url": "https://3d.globalcloudshift.com",
-    "featured": true
+    "featured": true,
+    "phone": "/screenshots/phone/gcs-3d.webp",
+    "colour": "#bccbe4"
   },
   {
     "id": "gcs-portfolio",
@@ -24,7 +28,9 @@
     "category": "Photography Portfolio",
     "screenshot": "/screenshots/gcs-portfolio.webp",
     "url": "https://portfolio.globalcloudshift.com",
-    "featured": true
+    "featured": true,
+    "phone": "/screenshots/phone/gcs-portfolio.webp",
+    "colour": "#5a3b52"
   },
   {
     "id": "gcs-business",
@@ -33,6 +39,8 @@
     "category": "Architecture & Interiors",
     "screenshot": "/screenshots/gcs-business.webp",
     "url": "https://business.globalcloudshift.com",
-    "featured": false
+    "featured": false,
+    "phone": "/screenshots/phone/gcs-business.webp",
+    "colour": "#0b1a45"
   }
 ]

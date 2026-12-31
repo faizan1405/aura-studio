@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link2, MessageCircle } from 'lucide-react';
-import { PLANS } from '../data/pricing';
-import { WA_HELLO, calm, wa } from '../lib/site';
+import { PLANS, SITE } from '../data/content';
+import { calm, fill, wa, waHello } from '../lib/site';
 import { KINDS, Mock, type Change, type Kind } from './Mock';
 import { Mark } from './Mark';
 import type { Box } from '../scene/ribbon';
@@ -9,12 +9,6 @@ import type { Box } from '../scene/ribbon';
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const range = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 const STEP_STARTS = [0.25, 0.45, 0.63, 0.81];
-
-const STEPS = [
-  { title: 'We design it around your business', body: 'You send a logo, some photos and a few lines about what you do. We turn them into a site that looks like yours.' },
-  { title: 'We keep it online and up to date', body: 'Hosting, the security certificate and monthly changes are part of the plan. New offer this week? Message us and we put it up.' },
-  { title: 'Customers reach you on WhatsApp', body: 'One tap on your site opens a chat with you, with the product or service already typed in.' },
-];
 
 function canUse3D() {
   if (calm()) return false;
@@ -179,13 +173,11 @@ export function Stage({ visitor }: { visitor: Visitor }) {
     <section ref={track} className={`stage${live ? '' : ' is-static'}${ready ? ' is-ready' : ''}`} data-step={live ? step : 4}>
       <div ref={sticky} className="stage-pane" style={{ '--brand': colour } as CSSProperties}>
         <div className="hero-copy" inert={live && step > 0}>
-          <h1>Your website, by the month</h1>
+          <h1>{SITE.home.headline}</h1>
           <div className="hero-side">
-            {visitor.invited
-              ? <p>Hello {name}! Scroll down to see your name on a site. We design it, host it and keep it updated, from {PLANS[0].price} a month.</p>
-              : <p>We design it, host it and keep it updated. Plans start at {PLANS[0].price} a month.</p>}
+            <p>{visitor.invited && `Hello ${name}! Scroll down to see your name on a site. `}{fill(SITE.home.intro)}</p>
             <div className="btns">
-              <a className="btn btn-dark" href={WA_HELLO} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} />Start on WhatsApp</a>
+              <a className="btn btn-dark" href={waHello()} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} />Start on WhatsApp</a>
               <button type="button" className="btn btn-line" onClick={() => goToStep(3)}>{visitor.invited ? 'Show me my site' : 'Try it with your name'}</button>
             </div>
           </div>
@@ -198,20 +190,20 @@ export function Stage({ visitor }: { visitor: Visitor }) {
           <div ref={frameSlot} className="frame">
             <div className="frame-clip"><Mock kind={kind} name={name} on={!live || step >= 2 ? NEWS : NONE} /></div>
             <div className="chat" aria-hidden="true">
-              {KINDS[kind].chat.map((line) => <p key={line}>{line}</p>)}
+              {SITE.samples[kind].chat.map((line, i) => <p key={i}>{line}</p>)}
             </div>
           </div>
           <div className="captions">
-            {STEPS.map((s, i) => (
-              <div key={s.title} className="caption" data-on={!live || step === i + 1}>
+            {SITE.home.steps.map((s, i) => (
+              <div key={i} className="caption" data-on={!live || step === i + 1}>
                 <h2>{s.title}</h2>
                 <p>{s.body}</p>
               </div>
             ))}
             <form id="try" className="caption try" data-on={!live || step === 4} inert={live && step !== 4} onSubmit={(e) => { e.preventDefault(); open(wa(message), '_blank', 'noopener'); }}>
-              <h2>Now put your name on it</h2>
+              <h2>{SITE.home.tryTitle}</h2>
               <label htmlFor="biz">Business name</label>
-              <input id="biz" value={name} maxLength={28} autoComplete="organization" placeholder={KINDS[kind].sample} onChange={(e) => setName(e.target.value)} />
+              <input id="biz" value={name} maxLength={28} autoComplete="organization" placeholder={SITE.samples[kind].sample} onChange={(e) => setName(e.target.value)} />
               <div className="kinds" role="group" aria-label="Kind of website">
                 {(Object.keys(KINDS) as Kind[]).map((k) => (
                   <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)}>{KINDS[k].label}</button>

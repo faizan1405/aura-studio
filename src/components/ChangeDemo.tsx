@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { calm } from '../lib/site';
-import { KINDS, Mock, type Change, type Kind } from './Mock';
+import { SITE } from '../data/content';
+import { calm, fill } from '../lib/site';
+import { Mock, type Change, type Kind } from './Mock';
 
 type Line = { from: 'you' | 'us'; text: string; id: number };
 const ORDER: Change[] = ['news', 'photo', 'hours', 'button'];
 
 /** Send a sample WhatsApp message and the sample site changes: what "monthly updates" means, shown instead of told. */
 export function ChangeDemo({ kind, name }: { kind: Kind; name: string }) {
-  const info = KINDS[kind];
+  const info = SITE.samples[kind];
   const [done, setDone] = useState<ReadonlySet<Change>>(new Set());
   const [log, setLog] = useState<Line[]>([]);
   const [busy, setBusy] = useState(false);
@@ -24,7 +25,7 @@ export function ChangeDemo({ kind, name }: { kind: Kind; name: string }) {
   }, []);
 
   const send = useCallback((change: Change) => {
-    const [ask, reply] = info.requests[change];
+    const [ask, reply] = SITE.samples[kind].requests[change];
     setBusy(true);
     setLog((l) => [...l, { from: 'you', text: ask, id: count.current++ }]);
     timers.current.push(
@@ -34,7 +35,7 @@ export function ChangeDemo({ kind, name }: { kind: Kind; name: string }) {
         setBusy(false);
       }, 1500),
     );
-  }, [info]);
+  }, [kind]);
 
   useEffect(() => reset, [kind, reset]);
 
@@ -57,8 +58,8 @@ export function ChangeDemo({ kind, name }: { kind: Kind; name: string }) {
     <section className="change">
       <div className="wrap">
         <div className="change-head">
-          <h2>Send a message, the site changes</h2>
-          <p>That is how updates work on every plan. Tap one and watch {name.trim() || 'the site'}.</p>
+          <h2>{SITE.home.changeTitle}</h2>
+          <p>{fill(SITE.home.changeText, name.trim() || 'the site')}</p>
         </div>
         <div ref={box} className="change-grid">
           <div className="change-site"><div className="frame-clip"><Mock kind={kind} name={name} on={done} /></div></div>

@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { MessageCircle } from 'lucide-react';
-import { PLANS } from '../data/pricing';
+import { PLANS, SITE } from '../data/content';
 import { wa } from '../lib/site';
 
 const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
@@ -12,7 +12,9 @@ const STEPS = [200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000,
 export function Worth({ plan: startPlan, name }: { plan: string; name: string }) {
   const [at, setAt] = useState(6);
   const [picked, setPicked] = useState<string | null>(null);
-  const plan = PLANS.find((p) => p.id === (picked ?? startPlan)) ?? PLANS[0];
+  const plans = PLANS.filter((p) => amount(p.price) > 0);
+  const plan = plans.find((p) => p.id === (picked ?? startPlan)) ?? plans[0];
+  if (!plan) return null;
   const worth = STEPS[at];
   const need = Math.max(1, Math.ceil(amount(plan.price) / worth));
   const typed = name.trim();
@@ -20,12 +22,12 @@ export function Worth({ plan: startPlan, name }: { plan: string; name: string })
     <section className="worth">
       <div className="wrap worth-grid">
         <div>
-          <h2>How many customers pay for the site?</h2>
+          <h2>{SITE.home.worthTitle}</h2>
           <label htmlFor="worth">One new customer brings you about <b>{rupees(worth)}</b></label>
           <input id="worth" type="range" min={0} max={STEPS.length - 1} value={at} aria-valuetext={rupees(worth)}
             style={{ '--fill': at / (STEPS.length - 1) } as CSSProperties} onChange={(e) => setAt(Number(e.target.value))} />
           <div className="worth-plans" role="group" aria-label="Plan">
-            {PLANS.map((p) => <button key={p.id} type="button" aria-pressed={p.id === plan.id} aria-label={`${p.name}, ${p.price}`} onClick={() => setPicked(p.id)}>{p.price}</button>)}
+            {plans.map((p) => <button key={p.id} type="button" aria-pressed={p.id === plan.id} aria-label={`${p.name}, ${p.price}`} onClick={() => setPicked(p.id)}>{p.price}</button>)}
           </div>
           <p className="worth-plan">{plan.name}, {plan.price} {plan.period}</p>
         </div>

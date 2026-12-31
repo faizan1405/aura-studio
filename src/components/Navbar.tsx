@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 import { Menu, MessageCircle, X } from 'lucide-react';
-import { asset, WA_HELLO } from '../lib/site';
+import { asset, waHello } from '../lib/site';
 
 export type AppRoute = 'home' | 'work' | 'about' | 'pricing' | 'blog' | 'faq' | 'terms' | 'admin' | 'notfound';
 
@@ -23,7 +23,7 @@ export function Navbar({ currentRoute, onNavigate }: { currentRoute: AppRoute; o
           <a key={route} href={`/${route}`} aria-current={currentRoute === route ? 'page' : undefined} onClick={go(route)}>{label}</a>
         ))}
       </nav>
-      <a className="btn btn-green" href={WA_HELLO} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} />WhatsApp</a>
+      <a className="btn btn-green" href={waHello()} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} />WhatsApp</a>
       <button type="button" className="nav-toggle" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
     </header>
   );

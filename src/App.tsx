@@ -3,6 +3,7 @@ import { PageSkeleton } from './components/Skeleton';
 import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
 import { Navbar, type AppRoute } from './components/Navbar';
+import { applyContent, PLANS, type Content } from './data/content';
 import { PREVIEW } from './lib/site';
 
 const WorkPage = lazy(() => import('./components/Work').then((m) => ({ default: m.WorkPage })));
@@ -66,7 +67,26 @@ function getSlugFromPath(pathname: string): string | null {
   return pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1] ?? null;
 }
 
+/** The admin panel shows this site in a frame and sends its draft here. Visitors never reach this. */
+const FRAMED = window.parent !== window && new URLSearchParams(window.location.search).has('draft');
+
+/** Where each part of the homepage sits inside the pinned opening scene. */
+const SCENE: Record<string, number> = { hero: 0, step1: 0.36, step2: 0.54, step3: 0.73, try: 0.93 };
+
+function showPart(part: string) {
+  const smooth = { behavior: 'instant' as ScrollBehavior };
+  if (part in SCENE) {
+    const stage = document.querySelector<HTMLElement>('.stage');
+    if (!stage) return;
+    if (stage.classList.contains('is-static')) stage.querySelector(part === 'hero' ? '.hero-copy' : '.captions')?.scrollIntoView(smooth);
+    else window.scrollTo({ top: (stage.offsetHeight - window.innerHeight) * SCENE[part], ...smooth });
+    return;
+  }
+  document.querySelector(`.${part}`)?.scrollIntoView(smooth);
+}
+
 export function App() {
+  const [, redraw] = useState(0);
   const [path, setPath] = useState(() => (PREVIEW ? '/' : window.location.pathname));
   const route = getRouteFromPath(path);
   const slug = getSlugFromPath(path);
@@ -78,15 +98,37 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  useEffect(() => {
+    if (!FRAMED) return;
+    let last = '';
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== window.parent || e.data?.type !== 'gcs-draft') return;
+      const { content, page, part, size } = e.data as { content: Content; page: string; part: string; size: string };
+      applyContent(content);
+      redraw((n) => n + 1);
+      const spot = `${page}#${part}#${size}`;
+      if (last === spot) return;
+      last = spot;
+      setPath(page);
+      window.setTimeout(() => (part ? showPart(part) : window.scrollTo(0, 0)), 60);
+      window.setTimeout(() => part && showPart(part), 500);
+    };
+    window.addEventListener('message', onMessage);
+    window.parent.postMessage({ type: 'gcs-ready' }, window.location.origin);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
   const goTo = (next: string) => {
-    if (!PREVIEW && window.location.pathname !== next) window.history.pushState({}, '', next);
+    if (!PREVIEW && !FRAMED && window.location.pathname !== next) window.history.pushState({}, '', next);
     setPath(next);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
   const navigateTo = (target: AppRoute) => goTo(target === 'home' ? '/' : `/${target}`);
 
   useEffect(() => {
-    const { title, description } = PAGE_META[route];
+    const price = PLANS[0]?.price ?? '';
+    const title = PAGE_META[route].title.replace('₹1,500', price);
+    const description = PAGE_META[route].description.replace('₹1,500', price);
     const url = `${SITE_URL}${route === 'home' ? '/' : slug ? `/blog/${slug}` : `/${route}`}`;
     if (!slug) document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
