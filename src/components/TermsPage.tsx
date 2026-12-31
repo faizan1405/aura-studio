@@ -63,37 +63,16 @@ const TERMS_SECTIONS = [
 
 export function TermsPage() {
   return (
-    <div className="info-page">
-      <header className="hero">
-        <div className="editorial-container">
-          <div className="hero-top-row">
-            <span className="hero-eyebrow">LEGAL &amp; POLICIES</span>
-            <span className="hero-count">12 CLAUSES · UPDATED 2026</span>
-          </div>
-          <h1 className="hero-title" style={{ maxWidth: '16ch' }}>
-            Terms &amp; <em>Conditions</em>
-          </h1>
-          <p className="hero-subtitle">
-            Comprehensive, transparent terms governing Global Cloudshift website
-            design, e-commerce development, hosting, and monthly maintenance
-            services.
-          </p>
-        </div>
-      </header>
-
-      <section className="info-section">
-        <div className="editorial-container terms-list">
-          {TERMS_SECTIONS.map((sec) => (
-            <article key={sec.num} className="terms-item">
-              <span className="pricing-index">{sec.num}</span>
-              <div>
-                <h2 className="info-heading">{sec.title}</h2>
-                <p className="info-text">{sec.body}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    </div>
+    <main>
+      <header className="page-head"><div className="wrap">
+        <h1>Terms and conditions</h1>
+        <p>What you agree to when we design, host and maintain your website.</p>
+      </div></header>
+      <ol className="wrap page-body narrow terms">
+        {TERMS_SECTIONS.map((t) => (
+          <li key={t.num}><h2>{t.title}</h2><p>{t.body}</p></li>
+        ))}
+      </ol>
+    </main>
   );
 }
