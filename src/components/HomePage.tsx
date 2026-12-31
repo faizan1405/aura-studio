@@ -1,10 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FAQS } from '../data/faqs';
 import type { AppRoute } from './Navbar';
 import { Faqs } from './FaqPage';
 import { Plans } from './Plans';
 import { Stage } from './Stage';
-import { WorkRail } from './Work';
+import { WorkReel } from './Work';
+import { ChangeDemo } from './ChangeDemo';
+import { Worth } from './Worth';
+import { KINDS, type Kind } from './Mock';
 
 const JOURNEY = [
   ['Say hello on WhatsApp', 'Tell us what you sell and which plan looks right.'],
@@ -50,15 +53,27 @@ function Journey() {
 
 const PICKS = ['faq-4', 'faq-5', 'faq-6', 'faq-14', 'faq-18', 'faq-15'];
 
+/** Links like /?for=Sharma+Dental&type=business open the page with that business already on the sample site. */
+function fromLink(): { name: string; kind: Kind } {
+  const q = new URLSearchParams(location.search);
+  const type = q.get('type') ?? '';
+  return { name: (q.get('for') ?? '').trim().slice(0, 28), kind: type in KINDS ? (type as Kind) : 'store' };
+}
+
 export function HomePage({ onNavigate }: { onNavigate: (r: AppRoute) => void }) {
+  const [link] = useState(fromLink);
+  const [name, setName] = useState(link.name);
+  const [kind, setKind] = useState(link.kind);
   const picked = PICKS.map((id) => FAQS.find((f) => f.id === id)).filter((f) => !!f);
   return (
     <main>
-      <Stage onPricing={() => onNavigate('pricing')} />
-      <WorkRail onAll={() => onNavigate('work')} />
+      <Stage visitor={{ name, kind, setName, setKind, invited: !!link.name && name === link.name }} />
+      <WorkReel />
+      <ChangeDemo kind={kind} name={name} />
       <section className="on-ink pricing-home">
         <div className="wrap"><h2>Pick a plan, change it later</h2><Plans /></div>
       </section>
+      <Worth plan={KINDS[kind].plan} name={name} />
       <Journey />
       <section className="asks">
         <div className="wrap asks-grid">

@@ -11,3 +11,7 @@ export const MAP_LINK =
 
 export const wa = (message: string) => `https://wa.me/919873721207?text=${encodeURIComponent(message)}`;
 export const WA_HELLO = wa('Hi! Mujhe apne business ke liye website banwani hai. Plans ki details bhej dijiye.');
+
+/** Pinned, scroll-driven scenes are skipped for people who ask for less motion and on very short screens. */
+export const calm = () =>
+  matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-height: 480px)').matches;

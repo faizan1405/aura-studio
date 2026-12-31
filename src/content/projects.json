@@ -18,17 +18,8 @@
     "featured": true
   },
   {
-    "id": "demo-velora",
-    "order": 3,
-    "name": "Velora",
-    "category": "Skincare Store",
-    "screenshot": "/screenshots/demo-velora.webp",
-    "url": "https://serum.joinscaleflow.in",
-    "featured": false
-  },
-  {
     "id": "gcs-portfolio",
-    "order": 4,
+    "order": 3,
     "name": "Alex Rivera Photography",
     "category": "Photography Portfolio",
     "screenshot": "/screenshots/gcs-portfolio.webp",
@@ -36,35 +27,8 @@
     "featured": true
   },
   {
-    "id": "demo-solvane",
-    "order": 5,
-    "name": "Solvane",
-    "category": "E-commerce Store",
-    "screenshot": "/screenshots/demo-solvane.webp",
-    "url": "https://shoes.joinscaleflow.in",
-    "featured": false
-  },
-  {
-    "id": "demo-zariya",
-    "order": 6,
-    "name": "Zariya Fine Jewels",
-    "category": "Jewellery Showcase",
-    "screenshot": "/screenshots/demo-zariya.webp",
-    "url": "https://zariya.joinscaleflow.in",
-    "featured": false
-  },
-  {
-    "id": "demo-suryavan",
-    "order": 7,
-    "name": "Suryavan Solar",
-    "category": "Solar Business",
-    "screenshot": "/screenshots/demo-suryavan.webp",
-    "url": "https://solar.joinscaleflow.in",
-    "featured": false
-  },
-  {
     "id": "gcs-business",
-    "order": 8,
+    "order": 4,
     "name": "Apex Architecture",
     "category": "Architecture & Interiors",
     "screenshot": "/screenshots/gcs-business.webp",

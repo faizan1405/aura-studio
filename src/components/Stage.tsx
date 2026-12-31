@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Link2, MessageCircle } from 'lucide-react';
 import { PLANS } from '../data/pricing';
-import { WA_HELLO, wa } from '../lib/site';
-import { KINDS, Mock, type Kind } from './Mock';
+import { WA_HELLO, calm, wa } from '../lib/site';
+import { KINDS, Mock, type Change, type Kind } from './Mock';
 import { Mark } from './Mark';
 import type { Box } from '../scene/ribbon';
 
@@ -17,7 +17,7 @@ const STEPS = [
 ];
 
 function canUse3D() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (calm()) return false;
   try {
     return !!document.createElement('canvas').getContext('webgl2');
   } catch {
@@ -25,7 +25,23 @@ function canUse3D() {
   }
 }
 
-export function Stage({ onPricing }: { onPricing: () => void }) {
+/** A few brand colours that all keep white text readable. */
+const COLOURS = [['Blue', '#0a3dff'], ['Maroon', '#8a1538'], ['Green', '#0b6b4b'], ['Purple', '#5b2a9d'], ['Rust', '#a83e0b']];
+
+const NONE: ReadonlySet<Change> = new Set();
+const NEWS: ReadonlySet<Change> = new Set(['news']);
+
+export interface Visitor {
+  name: string;
+  kind: Kind;
+  /** Arrived through a link made for this business. */
+  invited: boolean;
+  setName: (v: string) => void;
+  setKind: (v: Kind) => void;
+}
+
+export function Stage({ visitor }: { visitor: Visitor }) {
+  const { name, kind, setName, setKind } = visitor;
   const track = useRef<HTMLElement>(null);
   const sticky = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -34,14 +50,16 @@ export function Stage({ onPricing }: { onPricing: () => void }) {
   const [live, setLive] = useState(canUse3D);
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState(0);
-  const [kind, setKind] = useState<Kind>('store');
-  const [name, setName] = useState('');
+  const [colour, setColour] = useState(COLOURS[0][1]);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!live) return;
     let stop = false;
     let cleanup = () => {};
-    import('../scene/ribbon').then(({ createRibbon }) => {
+    // Let the first screen paint before the 3D code is fetched.
+    const paint = new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)));
+    paint.then(() => import('../scene/ribbon')).then(({ createRibbon }) => {
       if (stop || !canvas.current || !track.current || !sticky.current) return;
       const small = innerWidth < 800;
       let ribbon: ReturnType<typeof createRibbon>;
@@ -52,7 +70,8 @@ export function Stage({ onPricing }: { onPricing: () => void }) {
         return;
       }
       const root = track.current, pane = sticky.current;
-      let p = -1, target = 0, raf = 0, shown = -1, seen = true;
+      let p = -1, target = 0, raf = 0, shown = -1, seen = true, last = 0;
+      let frames = 0, late = 0, before = 0, slow = false;
       let mx = 0, my = 0, tx = 0, ty = 0;
       let cloud: Box, frame: Box, bar = 0;
       const start = performance.now();
@@ -76,11 +95,19 @@ export function Stage({ onPricing }: { onPricing: () => void }) {
       };
       const tick = (now: number) => {
         raf = 0;
-        if (!seen) return;
+        if (!seen) { before = 0; return; }
+        // If the first frames come in late, this phone needs a lighter scene that only moves on scroll.
+        if (!slow && frames < 40) {
+          if (before && now - before < 1000) { frames++; if (now - before > 42) late++; }
+          before = now;
+          if (frames >= 12 && late > frames * 0.6) { slow = true; ribbon.lighten(); }
+        }
         p = p < 0 ? target : p + (target - p) * 0.14;
         if (Math.abs(target - p) < 0.0004) p = target;
         const morph = range(p, 0.03, 0.25);
-        if (morph < 1 || shown !== p) {
+        // Phones idle at 30 frames a second and go back to full speed while scrolling.
+        if (shown !== p || (morph < 1 && !slow && (!small || now - last > 30))) {
+          last = now;
           tx += (mx - tx) * 0.06; ty += (my - ty) * 0.06;
           const time = (now - start) / 1000;
           ribbon.draw({
@@ -97,7 +124,7 @@ export function Stage({ onPricing }: { onPricing: () => void }) {
           pane.style.setProperty('--build', String(range(p, 0.25, 0.38)));
           setStep(STEP_STARTS.filter((s) => p >= s).length);
         }
-        raf = requestAnimationFrame(tick);
+        if ((morph < 1 && !slow) || p !== target) raf = requestAnimationFrame(tick);
       };
       const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
       const onMove = (e: PointerEvent) => {
@@ -109,14 +136,15 @@ export function Stage({ onPricing }: { onPricing: () => void }) {
       io.observe(root);
       ro.observe(pane);
       ro.observe(frameSlot.current!);
-      addEventListener('scroll', read, { passive: true });
+      const onScroll = () => { read(); if (seen) wake(); };
+      addEventListener('scroll', onScroll, { passive: true });
       addEventListener('pointermove', onMove, { passive: true });
       measure(); read(); wake();
       setReady(true);
       cleanup = () => {
         cancelAnimationFrame(raf);
         io.disconnect(); ro.disconnect();
-        removeEventListener('scroll', read);
+        removeEventListener('scroll', onScroll);
         removeEventListener('pointermove', onMove);
         ribbon.dispose();
       };
@@ -135,16 +163,30 @@ export function Stage({ onPricing }: { onPricing: () => void }) {
   const typed = name.trim();
   const message = `Hi! Mujhe ${typed ? `"${typed}"` : 'apne business'} ke liye ${KINDS[kind].ask} chahiye. ${plan.price} per month wale plan ki details bhej dijiye.`;
 
+  const share = async () => {
+    const url = `${location.origin}/?for=${encodeURIComponent(typed)}&type=${kind}`;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      await navigator.share({ title: `${typed} website`, url }).catch(() => {});
+      return;
+    }
+    await navigator.clipboard?.writeText(url).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }, () => {});
+  };
+
   return (
     <section ref={track} className={`stage${live ? '' : ' is-static'}${ready ? ' is-ready' : ''}`} data-step={live ? step : 4}>
-      <div ref={sticky} className="stage-pane">
+      <div ref={sticky} className="stage-pane" style={{ '--brand': colour } as CSSProperties}>
         <div className="hero-copy" inert={live && step > 0}>
           <h1>Your website, by the month</h1>
           <div className="hero-side">
-            <p>We design it, host it and keep it updated. Plans start at {PLANS[0].price} a month.</p>
+            {visitor.invited
+              ? <p>Hello {name}! Scroll down to see your name on a site. We design it, host it and keep it updated, from {PLANS[0].price} a month.</p>
+              : <p>We design it, host it and keep it updated. Plans start at {PLANS[0].price} a month.</p>}
             <div className="btns">
               <a className="btn btn-dark" href={WA_HELLO} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} />Start on WhatsApp</a>
-              <button type="button" className="btn btn-line" onClick={() => goToStep(3)}>Try it with your name</button>
+              <button type="button" className="btn btn-line" onClick={() => goToStep(3)}>{visitor.invited ? 'Show me my site' : 'Try it with your name'}</button>
             </div>
           </div>
         </div>
@@ -154,7 +196,7 @@ export function Stage({ onPricing }: { onPricing: () => void }) {
 
         <div className="build">
           <div ref={frameSlot} className="frame">
-            <div className="frame-clip"><Mock kind={kind} name={name} offer={!live || step >= 2} /></div>
+            <div className="frame-clip"><Mock kind={kind} name={name} on={!live || step >= 2 ? NEWS : NONE} /></div>
             <div className="chat" aria-hidden="true">
               {KINDS[kind].chat.map((line) => <p key={line}>{line}</p>)}
             </div>
@@ -175,10 +217,17 @@ export function Stage({ onPricing }: { onPricing: () => void }) {
                   <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)}>{KINDS[k].label}</button>
                 ))}
               </div>
-              <p className="try-price"><b>{plan.price}</b> a month</p>
+              <div className="try-row">
+                <p className="try-price"><b>{plan.price}</b> a month</p>
+                <div className="swatches" role="group" aria-label="Brand colour">
+                  {COLOURS.map(([label, hex]) => (
+                    <button key={hex} type="button" aria-label={label} aria-pressed={hex === colour} style={{ '--c': hex } as CSSProperties} onClick={() => setColour(hex)} />
+                  ))}
+                </div>
+              </div>
               <div className="btns">
-                <a className="btn btn-white" href={wa(message)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} />Send this on WhatsApp</a>
-                <button type="button" className="btn btn-line" onClick={onPricing}>See every plan</button>
+                <a className="btn btn-white" href={wa(message)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} />Send on WhatsApp</a>
+                <button type="button" className="btn btn-line" disabled={!typed} onClick={share}><Link2 size={18} aria-hidden="true" />{copied ? 'Link copied' : 'Share my link'}</button>
               </div>
             </form>
           </div>

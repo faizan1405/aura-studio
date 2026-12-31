@@ -171,6 +171,11 @@ export function createRibbon(canvas: HTMLCanvasElement, light: boolean) {
   }
   let W = 1, H = 1;
   return {
+    /** For slow phones: fewer pixels. */
+    lighten() {
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H, false);
+    },
     resize(w: number, h: number) {
       W = w; H = h;
       renderer.setSize(w, h, false);
