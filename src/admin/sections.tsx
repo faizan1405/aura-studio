@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Copy, Download, Star, Upload } from 'lucide-react';
 import type { ArticleItem, FaqItem, PricingPlan, ProjectItem, TermItem } from '../data/content';
 import { KINDS, type Kind } from '../components/Mock';
-import { listVersions, readVersion, checkToken, REPO, type Version } from './publish';
+import { complete } from '../data/content';
+import { changePassword, listVersions, readVersion, type Version } from './api';
 import { getAt, readBackup, showPhone, type Content, type Path, type Problem } from './store';
 import { Collection, Group, Lines, Picture, Text, useAdmin } from './ui';
 
@@ -11,7 +12,7 @@ const HOME: Path = ['site', 'home'];
 
 /* ---- Start ---- */
 
-export function Start({ count, problems, connected, go }: { count: number; problems: Problem[]; connected: boolean; go: (tab: string) => void }) {
+export function Start({ count, problems, leaked, go }: { count: number; problems: Problem[]; leaked: boolean; go: (tab: string) => void }) {
   const { data, say } = useAdmin();
   const [lead, setLead] = useState('');
   const [kind, setKind] = useState<Kind>('store');
@@ -29,12 +30,18 @@ export function Start({ count, problems, connected, go }: { count: number; probl
   return (
     <>
       <div className={`gcp-state${problems.length ? ' is-stop' : count ? ' is-wait' : ''}`}>
-        <h2>{problems.length ? 'Fix this before publishing' : count ? `${count} change${count > 1 ? 's' : ''} not published yet` : 'Everything is live'}</h2>
+        <h2>{problems.length ? 'Fix this before saving' : count ? `${count} change${count > 1 ? 's' : ''} not saved yet` : 'Your website is up to date'}</h2>
         {problems.length
           ? <ul>{problems.slice(0, 5).map((p) => <li key={p.text}><button type="button" onClick={() => go(p.tab)}>{p.text}</button></li>)}</ul>
-          : <p>{count ? 'Only you can see them. Press Publish when they look right.' : 'What you see in the preview is what visitors see.'}</p>}
-        {!connected && <button type="button" className="gcp-btn is-main" onClick={() => go('publishing')}>Connect GitHub to publish</button>}
+          : <p>{count ? 'Only you can see them. Press Save and they are on your website.' : 'What you see in the preview is what visitors see.'}</p>}
       </div>
+      {leaked && (
+        <div className="gcp-state is-stop">
+          <h2>Change your password</h2>
+          <p>The current one was visible in the website's public code. Anyone who saw it can edit this site.</p>
+          <button type="button" className="gcp-btn is-main" onClick={() => go('settings')}>Change it now</button>
+        </div>
+      )}
       <ul className="gcp-jobs">
         {jobs.map(([tab, title, now]) => <li key={tab}><button type="button" onClick={() => go(tab)}><b>{title}</b><small>{now}</small></button></li>)}
       </ul>
@@ -285,24 +292,46 @@ export function Contact() {
   );
 }
 
-/* ---- Publishing ---- */
+/* ---- Settings ---- */
 
-export function Publishing({ token, onToken, onLoad, onDiscard, count }: {
-  token: string; onToken: (v: string, remember: boolean) => void; onLoad: (c: Partial<Content>, from: string) => void; onDiscard: () => void; count: number;
+function Password({ onDone }: { onDone: () => void }) {
+  const { say } = useAdmin();
+  const [old, setOld] = useState('');
+  const [next, setNext] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="gcp-group">
+      <h2>Password</h2>
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError('');
+        changePassword(old, next)
+          .then(() => { setOld(''); setNext(''); onDone(); say('Password changed. Other devices are signed out.'); }, (err: Error) => setError(err.message))
+          .finally(() => setBusy(false));
+      }}>
+        <div className="gcp-field"><label htmlFor="old-pass">Current password</label><input id="old-pass" type="password" autoComplete="current-password" required value={old} onChange={(e) => setOld(e.target.value)} /></div>
+        <div className="gcp-field"><label htmlFor="new-pass">New password</label><input id="new-pass" type="password" autoComplete="new-password" minLength={8} required value={next} onChange={(e) => setNext(e.target.value)} aria-describedby="new-pass-note" />
+          <small id="new-pass-note" className={error ? 'is-bad' : undefined} role={error ? 'alert' : undefined}>{error || 'At least 8 characters.'}</small></div>
+        <button type="submit" className="gcp-btn is-main" disabled={busy}>{busy ? 'Changing…' : 'Change password'}</button>
+      </form>
+    </section>
+  );
+}
+
+export function Settings({ rev, count, onPassword, onLoad, onDiscard }: {
+  rev: string; count: number; onPassword: () => void; onLoad: (c: Partial<Content>, from: string) => void; onDiscard: () => void;
 }) {
   const { data, say } = useAdmin();
-  const [value, setValue] = useState('');
-  const [remember, setRemember] = useState(true);
-  const [busy, setBusy] = useState(false);
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [failed, setFailed] = useState('');
 
   useEffect(() => {
-    if (!token) return;
     let gone = false;
-    listVersions(token).then((v) => { if (!gone) setVersions(v); }, (e: Error) => { if (!gone) setFailed(e.message); });
+    listVersions().then((v) => { if (!gone) setVersions(v); }, (e: Error) => { if (!gone) setFailed(e.message); });
     return () => { gone = true; };
-  }, [token]);
+  }, [rev]);
 
   const save = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify({ savedAt: new Date().toISOString(), ...data }, null, 2)], { type: 'application/json' }));
@@ -312,42 +341,16 @@ export function Publishing({ token, onToken, onLoad, onDiscard, count }: {
 
   return (
     <>
-      <section className="gcp-group">
-        <h2>GitHub {token ? 'is connected' : 'connection'}</h2>
-        {token ? (
-          <>
-            <p className="gcp-note">Publish saves to {REPO}, and Hostinger puts it online.</p>
-            <button type="button" className="gcp-btn" onClick={() => onToken('', false)}>Disconnect this browser</button>
-          </>
-        ) : (
-          <form onSubmit={(e) => {
-            e.preventDefault();
-            setBusy(true);
-            checkToken(value.trim()).then(() => { onToken(value.trim(), remember); say('Connected. You can publish now.'); }, (err: Error) => say(err.message, true)).finally(() => setBusy(false));
-          }}>
-            <ol className="gcp-steps">
-              <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub, new token</a></li>
-              <li>Repository access: Only select repositories, then <b>aura-studio</b></li>
-              <li>Permissions: Contents, <b>Read and write</b></li>
-              <li>Create it, copy it and paste it here</li>
-            </ol>
-            <div className="gcp-field"><label htmlFor="token">GitHub token</label><input id="token" type="password" autoComplete="off" required value={value} onChange={(e) => setValue(e.target.value)} /></div>
-            <label className="gcp-tick"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />Remember on this device. Only tick this on your own.</label>
-            <button type="submit" className="gcp-btn is-main" disabled={busy}>{busy ? 'Checking…' : 'Connect'}</button>
-          </form>
-        )}
-      </section>
+      <Password onDone={onPassword} />
       <section className="gcp-group">
         <h2>Earlier versions</h2>
-        <p className="gcp-note">Bring one back into your draft, look at it, then publish.</p>
-        {!token && <p>Connect GitHub to see them.</p>}
-        {token && !versions && !failed && <p>Loading…</p>}
-        {failed && <p role="alert">{failed}</p>}
+        <p className="gcp-note">Every save keeps the one before it. Bring one back, look at it, then press Save.</p>
+        {failed ? <p role="alert">{failed}</p> : !versions ? <p>Loading…</p> : !versions.length && <p>None yet. The first shows up after your second save.</p>}
         <ul className="gcp-versions">
           {versions?.map((v) => (
-            <li key={v.sha}>
-              <span><b>{new Date(v.date).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</b><small>{v.text}</small></span>
-              <button type="button" className="gcp-btn" onClick={() => readVersion(token, v.sha).then((c) => onLoad(c, 'Earlier version'), (e: Error) => say(e.message, true))}>Bring back</button>
+            <li key={v.id}>
+              <span><b>{new Date(v.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</b><small>The site as it was until then</small></span>
+              <button type="button" className="gcp-btn" onClick={() => readVersion(v.id).then((c) => onLoad(complete(c), 'The earlier version'), (e: Error) => say(e.message, true))}>Bring back</button>
             </li>
           ))}
         </ul>
@@ -363,7 +366,7 @@ export function Publishing({ token, onToken, onLoad, onDiscard, count }: {
               try {
                 const found = readBackup(JSON.parse(await file.text()));
                 if (!Object.keys(found).length) throw new Error();
-                onLoad(found, 'Backup');
+                onLoad(found, 'The backup');
               } catch { say('This is not a backup from this admin panel.', true); }
               input.value = '';
             }} />

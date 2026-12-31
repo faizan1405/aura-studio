@@ -1,12 +1,16 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
-  RewriteRule ^index\.html$ - [L]
-  # /blog is a page, but a folder of cover images has the same name.
-  RewriteRule ^blog/?$ /index.html [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+  # Admin panel server side, and the pictures uploaded there
+  RewriteRule ^api$ /server/api.php [L,QSA]
+  RewriteRule ^media/([a-z0-9]+\.(?:webp|jpg|png))$ /server/media.php?f=$1 [L]
+  RewriteRule ^sitemap\.xml$ /server/page.php?sitemap=1 [L]
+  # Real files are sent as they are
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteCond %{REQUEST_URI} !^/index\.html$
+  RewriteRule ^.+$ - [L]
+  # Everything else is a page of the website
+  RewriteRule ^ /server/page.php [L]
 </IfModule>
 
 <IfModule mod_headers.c>

@@ -1,27 +1,14 @@
-import { LIVE, type Content } from '../data/content';
+import type { Content } from '../data/content';
 import { formatPhone } from '../lib/site';
 
 export type { Content };
-export { LIVE };
 
-export const FILES: Record<keyof Content, string> = {
-  projects: 'src/content/projects.json',
-  plans: 'src/content/pricing.json',
-  posts: 'src/content/articles.json',
-  faqs: 'src/content/faqs.json',
-  site: 'src/content/site.json',
-  terms: 'src/content/terms.json',
-};
-export const KEYS = Object.keys(FILES) as (keyof Content)[];
-
-/** Where an uploaded picture is stored, by section. */
-export const IMAGE_FOLDER: Record<string, string> = { projects: 'screenshots', posts: 'blog', site: 'mock' };
+export const KEYS: (keyof Content)[] = ['projects', 'plans', 'posts', 'faqs', 'site', 'terms'];
 
 export interface Draft {
-  /** The published content this draft started from. */
+  /** The live content this draft started from. */
   base: Content;
   data: Content;
-  publishedAt?: number;
 }
 
 export type Path = (string | number)[];
@@ -65,32 +52,26 @@ export function merge(base: any, mine: any, theirs: any): any {
 }
 
 const DRAFT_KEY = 'gcs_admin_draft_v2';
-const OLD_DRAFT_KEY = 'gcs_admin_draft_v1';
 
-export function loadDraft(): Draft {
+/** Unsaved edits from last time, on top of whatever is live now. */
+export function loadDraft(live: Content): Draft {
   try {
-    const raw = localStorage.getItem(DRAFT_KEY) ?? localStorage.getItem(OLD_DRAFT_KEY);
+    const raw = localStorage.getItem(DRAFT_KEY);
     if (raw) {
       const saved = JSON.parse(raw) as Draft;
-      // Drafts from the older panel have no text or terms: those follow the live site.
-      const whole = (c: Content) => Object.fromEntries(KEYS.map((k) => [k, c[k] ?? LIVE[k]])) as unknown as Content;
-      const draft = { ...saved, base: whole(saved.base), data: whole(saved.data) };
-      const deploying = draft.publishedAt && Date.now() - draft.publishedAt < 10 * 60 * 1000;
-      if (deploying) return draft;
-      const data = Object.fromEntries(KEYS.map((k) => [k, merge(draft.base[k], draft.data[k], LIVE[k])])) as unknown as Content;
-      return { base: LIVE, data: tidy(data) };
+      const data = Object.fromEntries(KEYS.map((k) => [k, merge(saved.base[k] ?? live[k], saved.data[k] ?? live[k], live[k])])) as unknown as Content;
+      return { base: live, data: tidy(data) };
     }
   } catch {
     // unreadable draft: start from the live content
   }
-  return { base: LIVE, data: LIVE };
+  return { base: live, data: live };
 }
 
 export function saveDraft(draft: Draft): boolean {
   try {
-    if (same(draft.data, LIVE) && same(draft.base, LIVE)) localStorage.removeItem(DRAFT_KEY);
+    if (same(draft.data, draft.base)) localStorage.removeItem(DRAFT_KEY);
     else localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    localStorage.removeItem(OLD_DRAFT_KEY);
     return true;
   } catch {
     return false;
@@ -123,55 +104,22 @@ export function readBackup(input: Record<string, unknown>): Partial<Content> {
   return out;
 }
 
-/* ---- What changed, in words ---- */
-
-export interface ChangeLine { section: keyof Content; where: string; before?: unknown; after?: unknown; note?: string }
-
-const WORDS: Record<string, string> = {
-  site: '', home: 'Homepage', contact: 'Contact', pages: 'Page', about: 'About page', samples: 'Sample', cta: 'button', nav: 'menu', line: 'tagline',
-  requests: 'chat', news: 'offer strip', hours: 'extra line', photo2: 'second photo', words: 'photo words', words2: 'second photo words', faqPicks: 'questions shown', screenshot: 'desktop picture',
-  phone: 'phone picture', colour: 'backdrop', url: 'link', body: 'text', whatsapp: 'WhatsApp number', hello: 'first WhatsApp message', image: 'cover', excerpt: 'summary',
-};
-const words = (path: Path) =>
-  path
-    .map((k) => (typeof k === 'number' || /^\d+$/.test(k) ? String(Number(k) + 1) : WORDS[k] ?? k.replace(/([A-Z])/g, ' $1').toLowerCase()))
-    .filter(Boolean)
-    .join(' ');
-
-const nameOf = (i: any) => i.name || i.title || i.question || 'Untitled';
-const SKIP = new Set(['order', 'index', 'id']);
-
-function leaves(before: any, after: any, path: Path, out: { path: Path; before: unknown; after: unknown }[]) {
-  if (same(before, after)) return;
-  if (isObject(before) && isObject(after)) {
-    for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) if (!SKIP.has(k)) leaves(before[k], after[k], [...path, k], out);
-  } else if (Array.isArray(before) && Array.isArray(after) && before.length === after.length && path[path.length - 1] !== 'faqPicks') {
-    before.forEach((b, i) => leaves(b, after[i], [...path, i], out));
-  } else out.push({ path, before, after });
-}
-
-export function listChanges({ base, data }: Draft): ChangeLine[] {
-  const out: ChangeLine[] = [];
-  for (const section of KEYS) {
-    if (section === 'site') {
-      const found: { path: Path; before: unknown; after: unknown }[] = [];
-      leaves(base.site, data.site, [], found);
-      out.push(...found.map((f) => ({ section, where: words(f.path), before: f.before, after: f.after })));
-      continue;
+/** How many things differ from the live site. */
+export function countChanges({ base, data }: Draft): number {
+  const count = (a: any, b: any, key = ''): number => {
+    if (same(a, b) || key === 'order' || key === 'index') return 0;
+    if (isList(a) && Array.isArray(b)) {
+      const old = new Map(a.map((i) => [i.id, i])), now = new Set(b.map((i) => i.id));
+      const gone = a.filter((i) => !now.has(i.id)).length;
+      const each = b.reduce((n: number, i) => n + (old.has(i.id) ? count(old.get(i.id), i) : 1), 0);
+      const seq = (l: { id: string }[]) => l.map((i) => i.id).filter((id) => old.has(id) && now.has(id)).join();
+      return gone + each + (seq(a) === seq(b) ? 0 : 1);
     }
-    const before = base[section] as { id: string }[], after = data[section] as { id: string }[];
-    const old = new Map(before.map((i) => [i.id, i])), now = new Set(after.map((i) => i.id));
-    for (const i of before) if (!now.has(i.id)) out.push({ section, where: nameOf(i), note: 'Removed' });
-    for (const i of after) {
-      if (!old.has(i.id)) { out.push({ section, where: nameOf(i), note: 'Added' }); continue; }
-      const found: { path: Path; before: unknown; after: unknown }[] = [];
-      leaves(old.get(i.id), i, [], found);
-      out.push(...found.map((f) => ({ section, where: `${nameOf(i)}: ${words(f.path)}`, before: f.before, after: f.after })));
-    }
-    const keep = (l: { id: string }[], has: (id: string) => boolean) => l.map((i) => i.id).filter(has).join();
-    if (keep(before, (id) => now.has(id)) !== keep(after, (id) => old.has(id))) out.push({ section, where: 'Order', note: 'Changed' });
-  }
-  return out;
+    if (isObject(a) && isObject(b)) return [...new Set([...Object.keys(a), ...Object.keys(b)])].reduce((n, k) => n + count(a[k], b[k], k), 0);
+    if (Array.isArray(a) && Array.isArray(b) && a.length === b.length && key !== 'faqPicks') return a.reduce((n: number, v, i) => n + count(v, b[i]), 0);
+    return 1;
+  };
+  return KEYS.reduce((n, k) => n + count(base[k], data[k]), 0);
 }
 
 /* ---- Things that would look broken on the site ---- */

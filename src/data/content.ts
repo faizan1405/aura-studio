@@ -55,7 +55,29 @@ export interface Content {
   terms: TermItem[];
 }
 
-export const LIVE: Content = { projects, plans, posts, faqs, site, terms };
+/** What ships with the code: used until something is saved in the admin panel, and for fields newer than the saved copy. */
+const BUILT_IN: Content = { projects, plans, posts, faqs, site, terms };
+
+/** Saved values win. Text fields the saved copy does not know yet come from the code. */
+export function complete(saved: Partial<Content> | null | undefined): Content {
+  const fill = (base: any, own: any): any => {
+    if (own === undefined) return base;
+    if (!base || typeof base !== 'object' || Array.isArray(base) || !own || typeof own !== 'object') return own;
+    return Object.fromEntries([...new Set([...Object.keys(base), ...Object.keys(own)])].map((k) => [k, fill(base[k], own[k])]));
+  };
+  return saved ? { ...BUILT_IN, ...saved, site: fill(BUILT_IN.site, saved.site) } : BUILT_IN;
+}
+
+/** The server puts the saved content into the page, see public/server/page.php. */
+function fromPage(): Partial<Content> | null {
+  try {
+    return JSON.parse(document.getElementById('gcs-content')?.textContent || 'null');
+  } catch {
+    return null;
+  }
+}
+
+export const LIVE: Content = complete(fromPage());
 
 // `let` on purpose: the admin preview swaps these, and importers see the new value on their next render.
 export let PROJECTS = LIVE.projects;

@@ -1,10 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
-import { fingerprint } from './src/lib/fingerprint';
 
 const json = (name: string) => JSON.parse(readFileSync(`src/content/${name}.json`, 'utf8'));
 
-/** Keeps the files search engines read in step with the content the admin panel edits. */
+/** Sitemap and page head for the content that ships with the code. The server updates both from saved content. */
 function contentFiles(): Plugin {
   const digits: string = json('site').contact.whatsapp;
   const price: string = json('pricing')[0].price;
@@ -22,9 +21,6 @@ function contentFiles(): Plugin {
           .map((p) => `  <url><loc>https://globalcloudshift.com${p}</loc></url>`)
           .join('\n')}\n</urlset>\n`
       );
-      // The admin panel compares this with what it published. Same order as FILES in src/admin/store.ts.
-      const content = fingerprint(['projects', 'pricing', 'articles', 'faqs', 'site', 'terms'].map(json));
-      writeFileSync('dist/version.json', JSON.stringify({ content }));
     },
   };
 }

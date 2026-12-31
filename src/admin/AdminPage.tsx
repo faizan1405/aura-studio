@@ -1,18 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen, Check, CreditCard, Eye, FileText, GalleryHorizontalEnd, HelpCircle, House, ImageIcon, LogOut, Monitor, PanelTop, Phone, Rocket, Smartphone, Undo2, X,
+  BookOpen, CreditCard, Eye, FileText, GalleryHorizontalEnd, HelpCircle, House, ImageIcon, LogOut, Monitor, PanelTop, Phone, Settings as Gear, Smartphone, Undo2, X,
 } from 'lucide-react';
-import { fingerprint } from '../lib/fingerprint';
 import { Mark } from '../components/Mark';
-import { findProblems, KEYS, listChanges, loadDraft, saveDraft, setAt, tidy, type ChangeLine, type Content, type Draft, type Path } from './store';
-import { publish } from './publish';
+import { complete } from '../data/content';
+import * as api from './api';
+import { countChanges, findProblems, loadDraft, saveDraft, setAt, tidy, type Content, type Draft, type Path } from './store';
 import { AdminContext } from './ui';
-import { Blog, Contact, Homepage, Pages, Plans, Publishing, Questions, Samples, Start, Websites } from './sections';
+import { Blog, Contact, Homepage, Pages, Plans, Questions, Samples, Settings, Start, Websites } from './sections';
 import './admin.css';
-
-const ADMIN_PASS = 'Portfolio2026';
-const AUTH_KEY = 'aura_admin_unlocked';
-const TOKEN_KEY = 'gcs_github_token';
 
 /** id, label, icon, page and part of the site the preview opens with. */
 const TABS = [
@@ -25,37 +21,41 @@ const TABS = [
   ['faqs', 'Questions', HelpCircle, '/faq', ''],
   ['pages', 'Other pages', FileText, '/about', ''],
   ['contact', 'Contact', Phone, '/', 'foot'],
-  ['publishing', 'Publishing', Rocket, '/', 'hero'],
+  ['settings', 'Settings', Gear, '/', 'hero'],
 ] as const;
 
-const store = (area: () => Storage) => ({
-  get: (k: string) => { try { return area().getItem(k); } catch { return null; } },
-  set: (k: string, v: string | null) => { try { if (v === null) area().removeItem(k); else area().setItem(k, v); } catch { /* storage off */ } },
-});
-const session = store(() => sessionStorage);
-const local = store(() => localStorage);
-
 export function AdminPage({ onNavigateHome }: { onNavigateHome: () => void }) {
-  const [open, setOpen] = useState(() => session.get(AUTH_KEY) === 'true');
+  const [me, setMe] = useState<api.Me | null>(null);
   const [password, setPassword] = useState('');
-  const [wrong, setWrong] = useState(false);
-  if (open) return <Console onExit={() => { session.set(AUTH_KEY, null); session.set(TOKEN_KEY, null); setPassword(''); setOpen(false); }} />;
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(true);
+
+  const open = useCallback(async (first: () => Promise<unknown> = async () => {}) => {
+    setBusy(true);
+    try {
+      await first();
+      const now = await api.me();
+      setMe(now.in ? now : null);
+      if (now.in) setPassword('');
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  }, []);
+  useEffect(() => { open(); }, [open]);
+
+  if (me) return <Console me={me} onExit={(why = '') => { api.logout().catch(() => {}); setError(why); setMe(null); }} />;
   return (
     <main className="gcp-login">
       <Mark className="gcp-login-mark" />
-      <form onSubmit={(e) => {
-        e.preventDefault();
-        if (password !== ADMIN_PASS) return setWrong(true);
-        session.set(AUTH_KEY, 'true');
-        setOpen(true);
-      }}>
+      <form onSubmit={(e) => { e.preventDefault(); setError(''); open(() => api.login(password)); }}>
         <h1>Edit your site</h1>
         <div className="gcp-field">
           <label htmlFor="pass">Password</label>
-          <input id="pass" type="password" autoComplete="current-password" autoFocus required aria-invalid={wrong} aria-describedby="pass-err" value={password} onChange={(e) => { setPassword(e.target.value); setWrong(false); }} />
-          <small id="pass-err" className="is-bad" role="alert">{wrong && 'That password is not right. Check capital letters.'}</small>
+          <input id="pass" type="password" autoComplete="current-password" autoFocus required aria-invalid={!!error} aria-describedby="pass-err" value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} />
+          <small id="pass-err" className="is-bad" role="alert">{error}</small>
         </div>
-        <button type="submit" className="gcp-btn is-main">Open</button>
+        <button type="submit" className="gcp-btn is-main" disabled={busy}>{busy ? 'One moment…' : 'Open'}</button>
         <button type="button" className="gcp-btn is-quiet" onClick={onNavigateHome}>Back to the website</button>
       </form>
     </main>
@@ -84,21 +84,22 @@ function nameNewItems(c: Content): Content {
   return out;
 }
 
-function Console({ onExit }: { onExit: () => void }) {
-  const [draft, setDraft] = useState<Draft>(loadDraft);
+function Console({ me, onExit }: { me: api.Me; onExit: (why?: string) => void }) {
+  const [draft, setDraft] = useState<Draft>(() => loadDraft(complete(me.content)));
+  const [rev, setRev] = useState(me.rev);
+  const [leaked, setLeaked] = useState(me.leaked);
+  const [saving, setSaving] = useState(false);
   const [past, setPast] = useState<Content[]>([]);
   const [tab, setTab] = useState<string>('start');
   const [view, setView] = useState<{ page: string; part: string }>({ page: '/', part: 'hero' });
-  const [token, setToken] = useState(() => session.get(TOKEN_KEY) ?? local.get(TOKEN_KEY) ?? '');
   const [toast, setToast] = useState<{ text: string; bad: boolean } | null>(null);
-  const [review, setReview] = useState(false);
   const [peek, setPeek] = useState(false);
   const timer = useRef(0);
   const last = useRef({ key: '', at: 0 });
   const pane = useRef<HTMLDivElement>(null);
 
   const { data } = draft;
-  const changes = useMemo(() => listChanges(draft), [draft]);
+  const count = useMemo(() => countChanges(draft), [draft]);
   const problems = useMemo(() => findProblems(data), [data]);
 
   const say = useCallback((text: string, bad = false) => {
@@ -109,7 +110,7 @@ function Console({ onExit }: { onExit: () => void }) {
 
   const write = useCallback((next: Draft) => {
     setDraft(next);
-    if (!saveDraft(next)) say('This browser is out of space. Publish now, or changes are lost when you close it.', true);
+    if (!saveDraft(next)) say('This browser is out of space. Save now, or changes are lost when you close it.', true);
   }, [say]);
 
   const replace = useCallback((next: Content, key = '') => {
@@ -138,16 +139,35 @@ function Console({ onExit }: { onExit: () => void }) {
     pane.current?.scrollTo(0, 0);
   };
 
+  const save = async () => {
+    if (saving || !count) return;
+    if (problems.length) { go(problems[0].tab); return say(problems[0].text, true); }
+    setSaving(true);
+    try {
+      const done = await api.save(draft.base, nameNewItems(data), rev);
+      setRev(done.rev);
+      setPast([]);
+      write({ base: done.content, data: done.content });
+      say('Saved. Your website shows it now.');
+    } catch (e) {
+      if (e instanceof api.ApiError && e.status === 401) return onExit('You were signed out. Sign in, your changes are still here.');
+      say((e as Error).message, true);
+    }
+    setSaving(false);
+  };
+  const saveNow = useRef(save);
+  saveNow.current = save;
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey)) return;
-      if (e.key === 's') { e.preventDefault(); if (changes.length) setReview(true); }
+      if (e.key === 's') { e.preventDefault(); saveNow.current(); }
       const typing = (e.target as HTMLElement).matches?.('input, textarea');
       if (e.key === 'z' && !e.shiftKey && !typing) { e.preventDefault(); undo(); }
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [changes.length, undo]);
+  }, [undo]);
 
   const label = TABS.find(([i]) => i === tab)![1];
   return (
@@ -161,18 +181,18 @@ function Console({ onExit }: { onExit: () => void }) {
               {problems.some((p) => p.tab === id) && <i aria-label="needs fixing" />}
             </button>
           ))}
-          <button type="button" className="gcp-exit" onClick={onExit}><LogOut size={19} aria-hidden="true" />Sign out</button>
+          <button type="button" className="gcp-exit" onClick={() => onExit()}><LogOut size={19} aria-hidden="true" />Sign out</button>
         </nav>
 
         <div className="gcp-edit">
           <header className="gcp-top">
             <h1>{label}</h1>
-            <button type="button" className="gcp-btn is-quiet" disabled={!past.length} onClick={undo} aria-label="Undo"><Undo2 size={18} /><span>Undo</span></button>
-            <button type="button" className="gcp-btn is-go" disabled={!changes.length} onClick={() => setReview(true)}>{changes.length ? `Publish ${changes.length}` : 'All live'}</button>
+            <button type="button" className="gcp-btn is-quiet" disabled={!past.length || saving} onClick={undo} aria-label="Undo"><Undo2 size={18} /><span>Undo</span></button>
+            <button type="button" className="gcp-btn is-go" disabled={!count || saving} onClick={save}>{saving ? 'Saving…' : count ? 'Save' : 'Saved'}</button>
           </header>
-          <div ref={pane} className="gcp-pane">
+          <div ref={pane} className="gcp-pane" inert={saving}>
             <div key={tab}>
-              {tab === 'start' && <Start count={changes.length} problems={problems} connected={!!token} go={go} />}
+              {tab === 'start' && <Start count={count} problems={problems} leaked={leaked} go={go} />}
               {tab === 'home' && <Homepage />}
               {tab === 'samples' && <Samples />}
               {tab === 'sites' && <Websites />}
@@ -181,10 +201,9 @@ function Console({ onExit }: { onExit: () => void }) {
               {tab === 'faqs' && <Questions />}
               {tab === 'pages' && <Pages />}
               {tab === 'contact' && <Contact />}
-              {tab === 'publishing' && (
-                <Publishing token={token} count={changes.length}
-                  onToken={(v, remember) => { setToken(v); session.set(TOKEN_KEY, v || null); local.set(TOKEN_KEY, v && remember ? v : null); }}
-                  onLoad={(c, from) => { replace({ ...data, ...c }); say(`${from} is in your draft. Look it over, then publish.`); }}
+              {tab === 'settings' && (
+                <Settings count={count} rev={rev} onPassword={() => setLeaked(false)}
+                  onLoad={(c, from) => { replace({ ...data, ...c }); say(`${from} is in the preview. Press Save to put it on your website.`); }}
                   onDiscard={() => { replace(draft.base); say('Changes thrown away. Press Undo to bring them back.'); }} />
               )}
             </div>
@@ -194,17 +213,6 @@ function Console({ onExit }: { onExit: () => void }) {
         <Preview data={data} page={view.page} part={view.part} shown={peek} />
         <button type="button" className="gcp-peek" aria-pressed={peek} onClick={() => setPeek(!peek)}>{peek ? <X size={20} /> : <Eye size={20} />}{peek ? 'Back to editing' : 'Preview'}</button>
 
-        {review && (
-          <Review changes={changes} problems={problems.map((p) => p.text)} token={token} onClose={() => setReview(false)}
-            onConnect={() => { setReview(false); go('publishing'); }}
-            send={async () => {
-              const names = [...new Set(changes.map((c) => c.section))].join(', ');
-              const done = await publish(token, { ...draft, data: nameNewItems(data) }, `update ${names}`);
-              setPast([]);
-              write({ base: done, data: done, publishedAt: Date.now() });
-              return fingerprint(KEYS.map((k) => done[k]));
-            }} />
-        )}
         <div className={`gcp-toast${toast?.bad ? ' is-bad' : ''}`} role="status" data-on={!!toast}>{toast?.text}</div>
       </div>
     </AdminContext.Provider>
@@ -242,7 +250,7 @@ function Preview({ data, page, part, shown }: { data: Content; page: string; par
   return (
     <aside className="gcp-view" aria-label="Preview" data-shown={shown}>
       <div className="gcp-view-top">
-        <p>Your draft, as visitors will see it</p>
+        <p>How your website will look</p>
         <div className="gcp-pick" role="group" aria-label="Preview size">
           <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}><Smartphone size={17} aria-hidden="true" />Phone</button>
           <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}><Monitor size={17} aria-hidden="true" />Computer</button>
@@ -256,87 +264,3 @@ function Preview({ data, page, part, shown }: { data: Content; page: string; par
     </aside>
   );
 }
-
-const SECTION: Record<keyof Content, string> = { site: 'Text and photos', projects: 'Websites', plans: 'Plans', posts: 'Blog', faqs: 'Questions', terms: 'Terms' };
-
-function Value({ v }: { v: unknown }) {
-  if (typeof v === 'string' && (v.startsWith('data:image/') || /^\/.+\.(webp|jpe?g|png)$/.test(v))) return <img src={v} alt="" />;
-  const text = Array.isArray(v) ? v.join(', ') : String(v ?? '');
-  return <>{text.length > 160 ? `${text.slice(0, 160)}…` : text || 'empty'}</>;
-}
-
-type Phase = 'review' | 'sending' | 'waiting' | 'live' | 'slow';
-
-function Review({ changes, problems, token, send, onClose, onConnect }: {
-  changes: ChangeLine[]; problems: string[]; token: string; send: () => Promise<string>; onClose: () => void; onConnect: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [phase, setPhase] = useState<Phase>('review');
-  const [error, setError] = useState('');
-  // The list empties once it is published, so keep what was sent.
-  const [list] = useState(changes);
-  const gone = useRef(false);
-  useEffect(() => { gone.current = false; dialog.current!.showModal(); return () => { gone.current = true; }; }, []);
-
-  const start = async () => {
-    setError('');
-    setPhase('sending');
-    try {
-      const want = await send();
-      setPhase('waiting');
-      const until = Date.now() + 5 * 60 * 1000;
-      while (!gone.current && Date.now() < until) {
-        await new Promise((r) => setTimeout(r, 4000));
-        const now = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
-        if (now?.content === want) return setPhase('live');
-      }
-      setPhase('slow');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Publishing did not work. Try again.');
-      setPhase('review');
-    }
-  };
-
-  const steps: [Phase, string][] = [['sending', 'Saving your changes'], ['waiting', 'Hostinger is updating the site, about a minute'], ['live', 'Live for every visitor']];
-  const at = steps.findIndex(([p]) => p === phase);
-  return (
-    <dialog ref={dialog} className="gcp-review" onClose={onClose} onCancel={(e) => { if (phase === 'sending') e.preventDefault(); }} aria-labelledby="review-title">
-      <header>
-        <h2 id="review-title">{phase === 'live' ? 'It is live' : phase === 'review' ? `Publish ${list.length} change${list.length === 1 ? '' : 's'}?` : phase === 'slow' ? 'Saved, still updating' : 'Publishing'}</h2>
-        {phase !== 'sending' && <button type="button" className="gcp-icon" aria-label="Close" onClick={onClose}><X size={20} /></button>}
-      </header>
-      {phase === 'review' ? (
-        <>
-          <ul className="gcp-diff">
-            {list.map((c, i) => (
-              <li key={i}>
-                <small>{SECTION[c.section]}</small>
-                <b>{c.where}{c.note && <em data-kind={c.note}>{c.note}</em>}</b>
-                {!c.note && <p><del><Value v={c.before} /></del><ins><Value v={c.after} /></ins></p>}
-              </li>
-            ))}
-          </ul>
-          <footer>
-            {(error || problems.length > 0) && <p className="is-bad" role="alert">{error || problems.slice(0, 3).join(' ')}</p>}
-            {token
-              ? <button type="button" className="gcp-btn is-go" disabled={problems.length > 0} onClick={start}>Publish now</button>
-              : <button type="button" className="gcp-btn is-go" onClick={onConnect}>Connect GitHub first</button>}
-            <button type="button" className="gcp-btn is-quiet" onClick={onClose}>Keep editing</button>
-          </footer>
-        </>
-      ) : phase === 'slow' ? (
-        <footer><p>Your changes are saved on GitHub, but the site has not picked them up yet. Check globalcloudshift.com in a few minutes. If it is still old, look at the last deployment in Hostinger.</p><button type="button" className="gcp-btn is-main" onClick={onClose}>Close</button></footer>
-      ) : (
-        <>
-          <ol className="gcp-progress" aria-live="polite">
-            {steps.map(([p, text], i) => <li key={p} data-state={i < at || phase === 'live' ? 'done' : i === at ? 'now' : 'next'}><i>{(i < at || phase === 'live') && <Check size={18} />}</i>{text}</li>)}
-          </ol>
-          <footer>
-            {phase === 'live' ? <a className="gcp-btn is-main" href="/" target="_blank" rel="noopener noreferrer">Open the website</a> : <p>You can close this. It carries on by itself once saved.</p>}
-          </footer>
-        </>
-      )}
-    </dialog>
-  );
-}
-
