@@ -137,7 +137,23 @@ export function App() {
     document
       .querySelector('meta[name="robots"]')
       ?.setAttribute('content', route === 'admin' || route === 'notfound' ? 'noindex, nofollow' : 'index, follow');
+    const g = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+    if (route !== 'admin' && typeof g === 'function') {
+      g('event', 'page_view', { page_path: window.location.pathname, page_title: document.title });
+    }
   }, [route, slug]);
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as HTMLElement | null)?.closest('a[href*="wa.me/"]');
+      const g = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+      if (link && typeof g === 'function') {
+        g('event', 'generate_lead', { method: 'whatsapp', link_url: (link as HTMLAnchorElement).href });
+      }
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
 
   if (route === 'admin') {
     return (
